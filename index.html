@@ -8,8 +8,13 @@
 <style>
 /* =============================================================================
    CTC App Standard — Design System corporativo
-   Versao: 1.6.0
-   1.6.0 — interruptor (liga / desliga) padrao: trilho fino e bolinha maior,
+   Versao: 1.8.0
+   1.8.0 — tela de entrada no formato do Controle de Custos Rev86: botao Ajuda no canto,
+           opcoes do Importar maiores, "Comecar do zero", bloco "PORTAL KZ" embaixo e
+           rodape sem linha (secao 21).
+   1.7.0 — fluxo de abertura do Grupo CSD: janela Privacidade e Termos de Uso,
+           faixa "Conectado pelo Portal KZ" e links Privacidade / Termos na entrada (secao 20).
+   1.6.0 —interruptor (liga / desliga) padrao: trilho fino e bolinha maior,
            cinza desligado e verde ligado; linha com texto e interruptor.
            Tela de entrada em cartoes (Importar / Iniciar controle) e perfil segmentado.
            Botoes "E Marinho" (principal azul com icone amarelo; secundario claro com icone azul),
@@ -2230,6 +2235,72 @@ img { max-width: 100%; display: block; }
   .ctc-table thead th { position: static; }
 }
 
+/* =============================================================================
+   20. FLUXO DE ABERTURA (v1.7.0): PRIVACIDADE E TERMOS DE USO, FAIXA DO PORTAL KZ
+   Modelo do Controle de Custos Rev80 (mesmo visual do Controle de Execucao em Campo).
+   ========================================================================== */
+/* Janela Privacidade e Termos de Uso */
+.ctc-pv { font-size: 13px; color: #334155; line-height: 1.6; }
+.ctc-pv h4 { font-size: 13.5px; color: #0f172a; margin: 14px 0 4px; }
+.ctc-pv p { margin: 0 0 6px; }
+.ctc-pv ul { margin: 0 0 6px 18px; padding: 0; }
+.ctc-pv__titulo { display: inline-flex; align-items: center; gap: 8px; }
+.ctc-pv__titulo svg { color: #2563eb; flex: none; }
+.ctc-pv__texto { max-height: 52vh; overflow: auto; padding-right: 4px; }
+.ctc-pv__pre { background: #fef3c7; color: #92400e; border-radius: 4px; padding: 0 4px; font-weight: 600; }
+.ctc-pv__aviso { background: #fffbeb; border: 1px solid #fde68a; border-radius: 10px; padding: 8px 12px; font-size: 12px; color: #92400e; }
+.ctc-pv__abas { display: inline-flex; padding: 3px; border-radius: 999px; background: rgba(118,118,128,.14); margin-bottom: 8px; }
+.ctc-pv__aba { all: unset; cursor: pointer; padding: 6px 16px; border-radius: 999px; font-size: 12.5px; font-weight: 600; color: #334155; }
+.ctc-pv__aba.is-active { background: #fff; color: #0f172a; box-shadow: 0 1px 4px rgba(15,23,42,.18); }
+.ctc-pv__aba:focus-visible { outline: 2px solid #2563eb; outline-offset: 2px; }
+.ctc-pv__aceite { margin-top: 14px; padding-top: 14px; border-top: 1px solid #e2e8f0; }
+.ctc-pv__flag { display: flex; gap: 10px; align-items: flex-start; cursor: pointer; font-size: 13.5px; color: #0f172a; padding: 10px 12px; border-radius: 12px;
+  background: #f8fafc; border: 1.5px solid #e2e8f0; transition: border-color .2s, background .2s; }
+.ctc-pv__flag:has(input:checked) { border-color: #34c759; background: #f0fdf4; }
+.ctc-pv__flag input { width: 18px; height: 18px; margin-top: 1px; accent-color: #34c759; cursor: pointer; flex: 0 0 18px; }
+.ctc-pv--aceite .ctc-modal__close { display: none; }
+
+/* Faixa "Conectado pelo Portal KZ" na tela de entrada */
+.ctc-entrada__portal { display: flex; align-items: center; gap: 10px; margin: 0 0 16px; padding: 10px 12px; border-radius: 10px;
+  background: #f0fdf4; border: 1px solid #bbf7d0; font-size: 12.5px; line-height: 1.5; color: #166534; text-align: left; }
+.ctc-entrada__portal[hidden] { display: none; }
+.ctc-entrada__portal-ico { flex: none; display: inline-flex; color: #16a34a; }
+.ctc-entrada__portal-txt { flex: 1; }
+.ctc-entrada__portal-btn { flex: none; padding: 6px 12px; border-radius: 999px; border: 1px solid #cbd5e1; background: #fff; font: inherit; font-size: 12px;
+  font-weight: 600; color: #1e293b; cursor: pointer; }
+.ctc-entrada__portal-btn:hover { border-color: #1e3a5f; }
+
+/* Links "Privacidade · Termos de Uso" no rodape da tela de entrada */
+.ctc-entrada__links { text-align: center; margin-top: 12px; padding-top: 10px; border-top: 1px solid #f1f5f9; font-size: 11.5px; color: #cbd5e1; }
+.ctc-entrada__links button { all: unset; cursor: pointer; color: #64748b; font-size: 11.5px; }
+.ctc-entrada__links button:hover, .ctc-entrada__links button:focus-visible { color: #1e3a5f; text-decoration: underline; }
+.ctc-entrada-acoes--uma { grid-template-columns: 1fr; }
+
+/* =============================================================================
+   21. TELA DE ENTRADA NO FORMATO DO CONTROLE DE CUSTOS REV86 (v1.8.0)
+   Botao Ajuda no canto, opcoes do Importar maiores, "Comecar do zero",
+   bloco "PORTAL KZ" embaixo do Entrar e rodape sem linha.
+   ========================================================================== */
+.ctc-landing__card { position: relative; }
+.ctc-landing__ajuda { position: absolute; top: 14px; right: 14px; }
+.ctc-landing__card > .ctc-landing__ajuda + .ctc-landing__brand { margin-top: 0; }
+.ctc-entrada-acao--mini { padding: 14px 10px; }
+.ctc-entrada-acao--mini .ctc-entrada-acao__ico { width: 56px; height: 56px; border-radius: 14px; }
+.ctc-entrada-acao--mini .ctc-entrada-acao__ico svg { width: 32px; height: 32px; stroke-width: 1.8; }
+.ctc-entrada-acao--mini .ctc-entrada-acao__sub { font-size: 11px; }
+.ctc-entrada__comecar { text-align: center; }
+.ctc-landing__card > .ctc-entrada__comecar { margin-top: 10px; }
+.ctc-entrada__link { all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; color: #64748b; }
+.ctc-entrada__link:hover, .ctc-entrada__link:focus-visible { color: #1e293b; }
+.ctc-entrada__bloco-portal[hidden] { display: none; }
+.ctc-entrada__bloco-portal .ctc-entrada-rotulo { margin: 20px 0 12px; text-align: left; }
+.ctc-entrada__bloco-portal .ctc-entrada__portal { margin: 0; }
+.ctc-entrada__portal--conferindo { background: #eff6ff; border-color: #bfdbfe; color: #1e3a8a; }
+.ctc-entrada__portal--conferindo .ctc-entrada__portal-ico { color: #b45309; }
+.ctc-entrada__links { border-top: 0; padding-top: 0; margin-top: 16px; }
+.ctc-entrada__links .ctc-entrada__links-ico svg { vertical-align: -2px; margin-right: 4px; }
+.ctc-landing__card > .ctc-landing__footer { margin-top: 4px; }
+
 </style>
 </head>
 <body>
@@ -3679,7 +3750,7 @@ function criarArmazenamentoNuvem({ chave = 'ctc-app', colecao = 'ctc_versoes', a
 /* ===== compartilhado/componentes.js ===== */
 /* =============================================================================
    CTC App Standard — componentes.js
-   Versao: 1.8.0 (1.1.0: menu em cascata, logo no menu, tela de entrada com perfis,
+   Versao: 1.10.0 (1.1.0: menu em cascata, logo no menu, tela de entrada com perfis,
                   painel do controlador; 1.2.0: menu em botao, padrao;
                   1.3.0: logo por imagem, editor de cabecalho, salvar em versoes
                   com nova confirmacao de login, senha visivel para o administrador;
@@ -3696,7 +3767,19 @@ function criarArmazenamentoNuvem({ chave = 'ctc-app', colecao = 'ctc_versoes', a
                          tela de entrada com Importar e Iniciar controle em cartoes lado a lado,
                          perfil em botao segmentado (padrao Visualizador) e botao Entrar;
                          icones desenhados (mapa, camadas, relatorio, excel...) no lugar dos emojis,
-                         criarBotoesFlutuantes() e "Sair/Trocar" com o icone retornar)
+                         criarBotoesFlutuantes() e "Sair/Trocar" com o icone retornar;
+                  1.9.0: fluxo de abertura do Grupo CSD: abrirPrivacidade() e
+                         exigirAceitePrivacidade() (Aviso de Privacidade e Termos de Uso);
+                         criarTelaEntrada({ portal, onSairPortal, privacidade, etapasCarregamento }):
+                         faixa "Conectado pelo Portal KZ", perfis liberados pelo papel do Portal
+                         (sem senha local), links Privacidade / Termos de Uso no rodape e etapas
+                         do carregamento proprias do controle; abrirPainelControlador({ portal });
+                  1.10.0: tela de entrada no formato do Controle de Custos Rev86: botao Ajuda no
+                         canto do cartao (onAjuda), icone novo do Importar (bandeja + seta, duas
+                         tonalidades), opcoes Versao na nuvem / Arquivo JSON com icones proprios,
+                         link "Comecar do zero" sob o Entrar, bloco "PORTAL KZ" embaixo (conferindo /
+                         conectado) e rodape "Tutorial (passo a passo) · Privacidade · Termos de Uso"
+                         (onTutorial). Icones novos: importar, nuvem-baixar, arquivo-json, livro, seta-direita)
    Modulo ES. Requer: design-system.css (estilos) e funcionalidades.js (logica).
 
    CONVENCAO DE RETORNO
@@ -3709,7 +3792,7 @@ function criarArmazenamentoNuvem({ chave = 'ctc-app', colecao = 'ctc_versoes', a
        criarSegmentado, criarAbas, criarFormulario, criarModal, criarTelaEntrada,
        criarLinhaInterruptor, criarBotoesFlutuantes
    - Acoes: abrirPainelControlador, confirmar, solicitarValor, solicitarCredenciais, solicitarSenhaAdministrador,
-            abrirListaVersoes, abrirEditorCabecalho
+            abrirListaVersoes, abrirEditorCabecalho, abrirPrivacidade, exigirAceitePrivacidade
 
    Valores de variante seguem os modificadores do CSS:
      botao:    primary | secondary | outline | ghost | success | danger | warning | danger-soft
@@ -3814,6 +3897,12 @@ const ICONES = {
   copiar: '<rect x="8" y="8" width="13" height="13" rx="2"/><path d="M4.5 16V5a1 1 0 0 1 1-1h11"/>',
   globo: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/>',
   retornar: '<path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/>',
+  /* v1.10.0: tela de entrada no formato do Controle de Custos Rev86 */
+  importar: '<defs><mask id="ctc-ico-importar-m" maskUnits="userSpaceOnUse" x="-2" y="-2" width="20" height="20"><rect x="-2" y="-2" width="20" height="20" fill="#fff" stroke="none"/><path d="M6.834 2.892C7.212 2.47 7.553 2.089 8 2.089C8.447 2.089 8.788 2.47 9.166 2.892L9.666 3.451C9.923 3.738 10.44 4.316 10.176 4.908C9.911 5.5 9.135 5.5 8.75 5.5L8.75 10.75C8.75 11.164 8.414 11.5 8 11.5C7.586 11.5 7.25 11.164 7.25 10.75L7.25 5.5C6.865 5.5 6.089 5.5 5.824 4.908C5.56 4.316 6.077 3.738 6.334 3.451Z" fill="#000" stroke="#000" stroke-width="1.846" stroke-linejoin="round"/></mask></defs><g stroke="none" transform="scale(1.5) translate(8 8) scale(1.083) translate(-8 -8)"><g mask="url(#ctc-ico-importar-m)"><path d="M2 10.1C2 8.614 2 7.672 2.586 7.086C3.172 6.5 4.114 6.5 5.6 6.5L10.4 6.5C11.886 6.5 12.828 6.5 13.414 7.086C14 7.672 14 8.614 14 10.1L14 10.4C14 11.886 14 12.828 13.414 13.414C12.828 14 11.886 14 10.4 14L5.6 14C4.114 14 3.172 14 2.586 13.414C2 12.828 2 11.886 2 10.4Z" fill="currentColor" fill-opacity=".4"/></g><path d="M6.834 2.892C7.212 2.47 7.553 2.089 8 2.089C8.447 2.089 8.788 2.47 9.166 2.892L9.666 3.451C9.923 3.738 10.44 4.316 10.176 4.908C9.911 5.5 9.135 5.5 8.75 5.5L8.75 10.75C8.75 11.164 8.414 11.5 8 11.5C7.586 11.5 7.25 11.164 7.25 10.75L7.25 5.5C6.865 5.5 6.089 5.5 5.824 4.908C5.56 4.316 6.077 3.738 6.334 3.451Z" fill="currentColor"/></g>',
+  'nuvem-baixar': '<path d="M7 18a5 5 0 0 1-.6-9.96A6 6 0 0 1 18 8.5a4.5 4.5 0 0 1-.5 9H7z"/><path d="M12 10.5v6"/><path d="M9.5 14l2.5 2.5 2.5-2.5"/>',
+  'arquivo-json': '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M10 12.5c-1 0-1.3.6-1.3 1.3v.5c0 .5-.3.9-.9.9.6 0 .9.4.9.9v.5c0 .7.3 1.3 1.3 1.3"/><path d="M14 12.5c1 0 1.3.6 1.3 1.3v.5c0 .5.3.9.9.9-.6 0-.9.4-.9.9v.5c0 .7-.3 1.3-1.3 1.3"/>',
+  livro: '<path d="M2.5 5.5c3-1.5 6.5-1.5 9.5.5v14c-3-2-6.5-2-9.5-.5z"/><path d="M21.5 5.5c-3-1.5-6.5-1.5-9.5.5v14c3-2 6.5-2 9.5-.5z"/>',
+  'seta-direita': '<path d="M5 12h14"/><path d="M12 5l7 7-7 7"/>',
 };
 
 /** Cria um icone SVG do conjunto ICONES. Aceita tambem um Node pronto (devolve o proprio). */
@@ -5489,6 +5578,13 @@ function ligarLoginASenha(formulario) {
   return () => { if (lista.value) formulario.campo('senha').focus(); };
 }
 const ROTULO_PERFIL = { administrador: 'Administrador', controlador: 'Controlador', visualizador: 'Visualizador' };
+/** v1.9.0: papel no Portal KZ -> perfis liberados no controle. */
+const PERFIS_POR_PAPEL = {
+  leitor: ['visualizador'],
+  editor: ['visualizador', 'controlador'],
+  admin: ['visualizador', 'controlador', 'administrador'],
+};
+const ROTULO_PAPEL_PORTAL = { leitor: 'Leitor', editor: 'Editor', admin: 'Admin' };
 
 function descreverBase(base, nomeArquivo) {
   const n = base.controladores.length;
@@ -5511,15 +5607,36 @@ function descreverBase(base, nomeArquivo) {
  * o perfil e escolhido no botao segmentado (Visualizador marcado) e o botao Entrar abre o perfil escolhido.
  *   rodape,
  *   onEntrar({ perfil, usuario, base, nomeArquivo })
+ *   // v1.9.0 (fluxo de abertura do Grupo CSD):
+ *   portal: { nome, email, papel: 'leitor'|'editor'|'admin', obra },   // quem entrou pelo Portal KZ
+ *   onSairPortal,                     // botao "Sair" da faixa do Portal
+ *   privacidade: { finalidade, dadosPessoais, natureza },   // links Privacidade / Termos de Uso no rodape
+ *   etapasCarregamento: { json: [...], nuvem: [...] },     // etapas proprias do controle no carregamento
+ * Com portal: a faixa verde "Conectado pelo Portal KZ" aparece, so os perfis liberados pelo papel
+ * ficam no seletor (leitor -> Visualizador; editor -> + Controlador; admin -> todos) e nenhum
+ * perfil pede senha local. Iniciar controle fica so para o admin do Portal.
  * })
- * Retorna { elemento, mostrar(alvo), remover, obterBase, definirBase(base, nomeArquivo) }.
+ *   // v1.10.0 (formato do Controle de Custos Rev86):
+ *   onAjuda,                          // botao "Ajuda" no canto do cartao
+ *   onTutorial,                       // link "Tutorial (passo a passo)" no rodape
+ *   comecarDoZero: true,              // link "Comecar do zero": base em branco como Controlador
+ * O bloco "PORTAL KZ" fica embaixo do Entrar: definirPortal('conferindo') mostra
+ * "Conferindo seu login do Portal KZ..." e definirPortal({...}) mostra quem esta conectado.
+ * Retorna { elemento, mostrar(alvo), remover, obterBase, definirBase(base, nomeArquivo), definirPortal(portal) }.
  * A base carregada continua na tela ao voltar do aplicativo; so sai pelo link "Remover base carregada".
  */
 function criarTelaEntrada({
-  logo, titulo = 'Aplicativo', subtitulo = 'Escolha como deseja acessar', formato,
+  logo, titulo = 'Aplicativo', subtitulo = 'Escolha como deseja acessar este arquivo', formato,
   prefixoArquivo, administrador = {}, baseInicial = null,
   textoBaseInicial = 'Nenhuma base importada.', rodape, onEntrar, armazenamento, criarBaseNova,
+  portal = null, onSairPortal, privacidade = null, etapasCarregamento = {},
+  onAjuda, onTutorial, comecarDoZero = true,
 } = {}) {
+  /* v1.10.0: 'conferindo' = login do Portal ainda sendo conferido (bloco azul, sem perfis liberados) */
+  let portalConferindo = portal === 'conferindo';
+  let acessoPortal = portalConferindo ? null : portal;
+  const perfisLiberados = () => (acessoPortal ? (PERFIS_POR_PAPEL[acessoPortal.papel] || []) : ['visualizador', 'controlador', 'administrador']);
+  const usuarioPortal = () => ({ login: acessoPortal.email, nome: acessoPortal.nome || acessoPortal.email });
   let base = baseInicial ? validarBase(JSON.parse(JSON.stringify(baseInicial)), { formato }).base : null;
   let nomeArquivo = null;
   let importada = false;
@@ -5587,7 +5704,7 @@ function criarTelaEntrada({
       textoAcao: 'Abrir',
       onEscolher: async (versao) => {
         if (!(await podeSubstituirBase())) return false;
-        const car = mostrarCarregamento('nuvem', versao.nome, { logo: logoDaEntrada() });
+        const car = mostrarCarregamento('nuvem', versao.nome, { logo: logoDaEntrada(), etapas: etapasCarregamento.nuvem });
         let registro;
         try {
           registro = await armazenamento.abrir(versao.id);
@@ -5619,7 +5736,7 @@ function criarTelaEntrada({
     entrada.value = '';
     if (!arquivo) return;
     if (!(await podeSubstituirBase())) return;
-    const car = mostrarCarregamento('json', arquivo.name, { logo: logoDaEntrada() });
+    const car = mostrarCarregamento('json', arquivo.name, { logo: logoDaEntrada(), etapas: etapasCarregamento.json });
     try {
       const resultado = validarBase(await lerArquivoJSON(arquivo), { formato });
       if (!resultado.valida) {
@@ -5662,6 +5779,8 @@ function criarTelaEntrada({
   /* ---- Controlador ---- */
   function entrarControlador() {
     if (!exigirBase()) return;
+    // v1.9.0: quem entrou pelo Portal ja foi conferido la (papel editor ou admin): sem senha local
+    if (acessoPortal) { entrar('controlador', usuarioPortal()); return; }
     if (!base.controladores.length) {
       criarModal({
         titulo: 'Nenhum controlador cadastrado',
@@ -5897,6 +6016,8 @@ function criarTelaEntrada({
   }
 
   async function entrarAdministrador() {
+    // v1.9.0: admin do Portal entra direto com perfil administrador (os acessos sao geridos no Portal)
+    if (acessoPortal) { if (exigirBase()) entrar('administrador', usuarioPortal()); return; }
     const senha = await solicitarSenhaAdministrador({ administrador, titulo: 'Acesso do Administrador', textoConfirmar: 'Entrar' });
     if (senha) abrirAdministracao(senha);
   }
@@ -5911,13 +6032,17 @@ function criarTelaEntrada({
       });
       if (!ok) return;
     }
-    const senha = await solicitarSenhaAdministrador({
-      administrador,
-      titulo: 'Iniciar controle',
-      mensagem: 'Informe a senha do administrador para criar uma base em branco.',
-      textoConfirmar: 'Criar base em branco',
-    });
-    if (!senha) return;
+    if (acessoPortal) {
+      if (acessoPortal.papel !== 'admin') { toast.aviso('Sem permissão', 'Só o administrador do controle no Portal KZ pode iniciar um controle em branco.'); return; }
+    } else {
+      const senha = await solicitarSenhaAdministrador({
+        administrador,
+        titulo: 'Iniciar controle',
+        mensagem: 'Informe a senha do administrador para criar uma base em branco.',
+        textoConfirmar: 'Criar base em branco',
+      });
+      if (!senha) return;
+    }
     const nova = typeof criarBaseNova === 'function' ? criarBaseNova() : criarBaseVazia(formato);
     base = validarBase({ ...nova, formato }, { formato }).base;
     nomeArquivo = 'Novo controle (ainda não salvo)';
@@ -5925,7 +6050,37 @@ function criarTelaEntrada({
     pendenteExportar = false;
     atualizarStatus();
     toast.sucesso('Base em branco criada', 'Comece a atualizar e salve em Controlador > Ferramentas.');
-    entrar('administrador', { login: 'administrador', nome: 'Administrador' });
+    entrar('administrador', acessoPortal ? usuarioPortal() : { login: 'administrador', nome: 'Administrador' });
+  }
+
+  /* ---- v1.10.0: Comecar do zero: base em branco, entrando como Controlador ---- */
+  async function comecarDoZeroControlador() {
+    if (importada || pendenteExportar) {
+      const ok = await confirmar({
+        titulo: 'Começar do zero?',
+        mensagem: 'A base carregada sai da tela inicial (o arquivo ou a versão na nuvem não são alterados). Os dados novos só ficam gravados quando você salvar.',
+        textoConfirmar: 'Começar do zero',
+      });
+      if (!ok) return;
+    }
+    if (acessoPortal) {
+      if (!perfisLiberados().includes('controlador')) { toast.aviso('Sem permissão', 'Seu acesso no Portal KZ não libera o perfil Controlador. Fale com o gestor da obra.'); return; }
+    } else {
+      const senha = await solicitarSenhaAdministrador({
+        administrador,
+        titulo: 'Começar do zero',
+        mensagem: 'Informe a senha do administrador para entrar como Controlador numa base em branco.',
+        textoConfirmar: 'Começar do zero',
+      });
+      if (!senha) return;
+    }
+    const nova = typeof criarBaseNova === 'function' ? criarBaseNova() : criarBaseVazia(formato);
+    base = validarBase({ ...nova, formato }, { formato }).base;
+    nomeArquivo = 'Novo controle (ainda não salvo)';
+    importada = true;
+    pendenteExportar = false;
+    atualizarStatus();
+    entrar('controlador', acessoPortal ? usuarioPortal() : { login: 'controlador', nome: 'Controlador' });
   }
 
   /* v1.8.0: Importar e Iniciar controle em cartoes lado a lado; perfil em botao segmentado + Entrar */
@@ -5937,10 +6092,10 @@ function criarTelaEntrada({
   h('span', { class: 'ctc-entrada-acao__sub' }, sub));
 
   const opcoesImportar = h('div', { class: 'ctc-entrada-opcoes', hidden: true },
-    cartaoEntrada({ icone: 'upload', cor: 'ambar', titulo: 'Arquivo JSON', sub: 'Do computador', mini: true, onClick: () => entrada.click() }),
-    armazenamento ? cartaoEntrada({ icone: 'documento', cor: 'azul', titulo: 'Versão na nuvem', sub: 'Abrir uma versão salva', mini: true, onClick: abrirVersaoSalva }) : null);
+    armazenamento ? cartaoEntrada({ icone: 'nuvem-baixar', cor: 'azul', titulo: 'Versão na nuvem', sub: 'Abrir uma versão salva', mini: true, onClick: abrirVersaoSalva }) : null,
+    cartaoEntrada({ icone: 'arquivo-json', cor: 'ambar', titulo: 'Arquivo JSON', sub: 'Abrir um arquivo do computador', mini: true, onClick: () => entrada.click() }));
   const botaoImportar = cartaoEntrada({
-    icone: 'upload', cor: 'marinho', titulo: 'Importar', sub: armazenamento ? 'Nuvem ou arquivo JSON' : 'Arquivo JSON',
+    icone: 'importar', cor: 'marinho', titulo: 'Importar', sub: armazenamento ? 'Versão na nuvem ou arquivo JSON' : 'Arquivo JSON',
     dica: 'Importar a base de dados',
     onClick: () => {
       const abrir = opcoesImportar.hidden;
@@ -5952,37 +6107,99 @@ function criarTelaEntrada({
   botaoImportar.setAttribute('aria-expanded', 'false');
   const botaoIniciar = cartaoEntrada({
     icone: 'mais', cor: 'verde', titulo: 'Iniciar controle', sub: 'Em branco (senha do admin.)',
-    dica: 'Iniciar um controle em branco (pede a senha do administrador)', onClick: iniciarControle,
+    dica: 'Iniciar um controle em branco', onClick: iniciarControle,
   });
 
   const ENTRAR_POR_PERFIL = { visualizador: entrarVisualizador, controlador: entrarControlador, administrador: entrarAdministrador };
-  const seletorPerfil = criarSegmentado({
-    rotulo: 'Acessar como',
-    valor: 'visualizador',
-    opcoes: [
-      { valor: 'visualizador', texto: 'Visualizador' },
-      { valor: 'controlador', texto: 'Controlador' },
-      { valor: 'administrador', texto: 'Administrador' },
-    ],
-  });
-  seletorPerfil.elemento.classList.add('ctc-entrada-perfis');
+  /* v1.9.0: o seletor mostra so os perfis liberados (pelo papel no Portal, quando houver) */
+  const caixaPerfis = h('div', {});
+  let seletorPerfil = null;
+  function montarSeletorPerfil() {
+    const liberados = perfisLiberados();
+    seletorPerfil = criarSegmentado({
+      rotulo: 'Acessar como',
+      valor: liberados[0],
+      opcoes: liberados.map((p) => ({ valor: p, texto: ROTULO_PERFIL[p] })),
+    });
+    seletorPerfil.elemento.classList.add('ctc-entrada-perfis');
+    caixaPerfis.replaceChildren(seletorPerfil.elemento);
+  }
+
+  const acoesEntrada = h('div', { class: 'ctc-entrada-acoes' }, botaoImportar, botaoIniciar);
+
+  /* v1.10.0: bloco "PORTAL KZ" embaixo do Entrar (conferindo / conectado) */
+  const elPortal = h('div', { class: 'ctc-entrada__portal', role: 'status' });
+  const blocoPortal = h('div', { class: 'ctc-entrada__bloco-portal', hidden: true },
+    h('div', { class: 'ctc-landing__section-title ctc-entrada-rotulo' }, 'PORTAL KZ'),
+    elPortal);
+  const linkComecar = comecarDoZero ? h('div', { class: 'ctc-entrada__comecar' },
+    h('button', { type: 'button', class: 'ctc-entrada__link', title: 'Entrar como Controlador sem importar dados', onClick: comecarDoZeroControlador },
+      'Começar do zero', criarIcone('seta-direita', 14))) : null;
+  function atualizarPortal() {
+    blocoPortal.hidden = !acessoPortal && !portalConferindo;
+    elPortal.classList.toggle('ctc-entrada__portal--conferindo', portalConferindo && !acessoPortal);
+    if (portalConferindo && !acessoPortal) {
+      elPortal.replaceChildren(
+        h('span', { class: 'ctc-entrada__portal-ico', 'aria-hidden': 'true' }, criarIcone('historico', 18)),
+        h('span', { class: 'ctc-entrada__portal-txt' }, 'Conferindo seu login do Portal KZ…'));
+    }
+    if (linkComecar) linkComecar.classList.toggle('ctc-hidden', Boolean(acessoPortal) && !perfisLiberados().includes('controlador'));
+    if (acessoPortal) {
+      elPortal.replaceChildren();
+      anexarFilhos(elPortal, [
+        h('span', { class: 'ctc-entrada__portal-ico', 'aria-hidden': 'true' }, criarIcone('escudo', 18)),
+        h('span', { class: 'ctc-entrada__portal-txt' },
+          h('b', {}, 'Conectado pelo Portal KZ: '),
+          [acessoPortal.nome || acessoPortal.email, ROTULO_PAPEL_PORTAL[acessoPortal.papel] || acessoPortal.papel, acessoPortal.obra ? `obra ${acessoPortal.obra}` : ''].filter(Boolean).join(' · '),
+          h('br'),
+          'Acesso conferido pelo Portal: não precisa de senha.'),
+        typeof onSairPortal === 'function'
+          ? h('button', { type: 'button', class: 'ctc-entrada__portal-btn', onClick: onSairPortal }, 'Sair')
+          : null]);
+    }
+    const sub = botaoIniciar.querySelector('.ctc-entrada-acao__sub');
+    if (sub) sub.textContent = acessoPortal ? 'Controle em branco' : 'Em branco (senha do admin.)';
+    const semIniciar = Boolean(acessoPortal) && acessoPortal.papel !== 'admin';
+    botaoIniciar.classList.toggle('ctc-hidden', semIniciar);
+    acoesEntrada.classList.toggle('ctc-entrada-acoes--uma', semIniciar);
+    montarSeletorPerfil();
+  }
+
+  /* v1.10.0: rodape "Tutorial (passo a passo) · Privacidade · Termos de Uso" */
+  const itensRodape = [
+    typeof onTutorial === 'function' ? h('button', { type: 'button', class: 'ctc-entrada__links-ico', onClick: onTutorial }, criarIcone('livro', 13), 'Tutorial (passo a passo)') : null,
+    privacidade ? h('button', { type: 'button', onClick: () => abrirPrivacidade({ ...privacidade, aba: 0 }) }, 'Privacidade') : null,
+    privacidade ? h('button', { type: 'button', onClick: () => abrirPrivacidade({ ...privacidade, aba: 1 }) }, 'Termos de Uso') : null,
+  ].filter(Boolean);
+  const linksPrivacidade = itensRodape.length
+    ? h('div', { class: 'ctc-entrada__links' }, itensRodape.flatMap((item, i) => (i ? [' · ', item] : [item])))
+    : null;
+  const botaoAjudaEntrada = typeof onAjuda === 'function'
+    ? criarBotao({ texto: 'Ajuda', icone: 'info', variante: 'outline', tamanho: 'sm', titulo: 'Ajuda', onClick: onAjuda })
+    : null;
+  if (botaoAjudaEntrada) botaoAjudaEntrada.classList.add('ctc-landing__ajuda');
 
   const elemento = h('div', { class: 'ctc-landing' },
     h('div', { class: 'ctc-landing__card' },
+      botaoAjudaEntrada,
       h('div', { class: 'ctc-landing__brand' },
         elLogoEntrada,
         elTituloEntrada,
         h('p', { class: 'ctc-landing__subtitle' }, subtitulo)),
-      h('div', { class: 'ctc-entrada-acoes' }, botaoImportar, botaoIniciar),
+      acoesEntrada,
       opcoesImportar,
       status,
       linkRemover,
       entrada,
       h('div', { class: 'ctc-landing__section-title ctc-entrada-rotulo' }, 'ACESSAR COMO'),
-      seletorPerfil.elemento,
+      caixaPerfis,
       criarBotao({ texto: 'Entrar', variante: 'primary', tamanho: 'lg', bloco: true, onClick: () => ENTRAR_POR_PERFIL[seletorPerfil.obterValor()]() }),
+      linkComecar,
+      blocoPortal,
+      linksPrivacidade,
       rodape ? h('div', { class: 'ctc-landing__footer' }, rodape) : null));
 
+  atualizarPortal();
   atualizarStatus();
 
   return {
@@ -5999,6 +6216,12 @@ function criarTelaEntrada({
       importada = Boolean(novoNome);
       atualizarStatus();
       return true;
+    },
+    /** v1.9.0: troca quem esta conectado pelo Portal (null = sem Portal). */
+    definirPortal: (novo) => {
+      portalConferindo = novo === 'conferindo';
+      acessoPortal = portalConferindo ? null : (novo || null);
+      atualizarPortal();
     },
   };
 }
@@ -6231,12 +6454,13 @@ function abrirEditorCabecalho({ identidade = {}, onSalvar } = {}) {
  *     onEditarCabecalho: () => {},       // habilita o bloco "Cabecalho e logo"
  *     onSair: () => { ... },             // trocar perfil / voltar a tela de entrada
  *     abasExtras: [{ id, texto, conteudo }],
+ *     portal: { nome, email },           // v1.9.0: entrou pelo Portal KZ -> salvamentos sem pedir senha de novo
  *   })
  * Os dois salvamentos em versao pedem login e senha de novo antes de abrir.
  */
 function abrirPainelControlador({
   sessao, titulo = 'Controlador', prefixoArquivo = 'base', obterBaseParaSalvar, armazenamento, administrador,
-  onEditarCabecalho, onSair, abasExtras = [],
+  onEditarCabecalho, onSair, abasExtras = [], portal = null,
 } = {}) {
   let modal = null;
   let abas = null;
@@ -6249,6 +6473,8 @@ function abrirPainelControlador({
   };
 
   async function confirmarAcesso(acao) {
+    // v1.9.0: com login do Portal KZ, a permissao de gravar e conferida pelas regras da nuvem
+    if (portal) return { login: portal.email, nome: portal.nome || portal.email };
     // quem entrou por "Iniciar controle" (perfil administrador) confirma com a senha do administrador
     if (sessao.obter().perfil === 'administrador') {
       const senha = await solicitarSenhaAdministrador({
@@ -6597,18 +6823,889 @@ function mostrarCarregamento(tipo, sub = '', { logo, rodape = '', titulo, etapas
   };
 }
 
+/* =============================================================================
+   11. PRIVACIDADE E TERMOS DE USO (v1.9.0, modelo do Controle de Custos Rev80)
+   Fluxo de abertura do Grupo CSD: ao abrir o controle a pessoa le e aceita o
+   Aviso de Privacidade e os Termos de Uso antes de usar.
+   Os textos-modelo deixam em amarelo o que a empresa precisa preencher
+   (razao social, CNPJ, encarregado, e-mail, prazo): NUNCA invente esses dados.
+   ========================================================================== */
+
+const pvPreencher = (texto) => h('span', { class: 'ctc-pv__pre', title: 'Preencher' }, texto);
+
+/** Texto-modelo do Aviso de Privacidade; finalidade e dadosPessoais mudam a cada controle. */
+function textoPrivacidadePadrao({ finalidade, dadosPessoais = [] } = {}) {
+  return h('div', {},
+    h('p', { class: 'ctc-pv__aviso' }, 'Modelo de texto. Os trechos em amarelo devem ser preenchidos e o conteúdo revisado pelo jurídico ou pelo encarregado de dados da empresa.'),
+    h('h4', {}, '1. Quem é o responsável pelos dados'),
+    h('p', {}, 'O controlador dos dados tratados neste controle é ', pvPreencher('[RAZÃO SOCIAL]'), ', CNPJ ', pvPreencher('[CNPJ]'), '. Encarregado (DPO): ', pvPreencher('[NOME]'), ', e-mail ', pvPreencher('[E-MAIL DO ENCARREGADO]'), '.'),
+    h('h4', {}, '2. Para que os dados são usados'),
+    h('p', {}, finalidade || pvPreencher('[FINALIDADE DESTE CONTROLE]')),
+    h('h4', {}, '3. Quais dados pessoais são tratados'),
+    h('ul', {},
+      h('li', {}, 'Usuários do controle: nome e e-mail de acesso. A senha não fica gravada no arquivo de dados.'),
+      dadosPessoais.map((t) => h('li', {}, t))),
+    h('h4', {}, '4. Base legal'),
+    h('p', {}, 'Execução de contrato e legítimo interesse da empresa na gestão da obra (Lei 13.709/2018 – LGPD, art. 7º, incisos V e IX), ', pvPreencher('[CONFIRMAR COM O JURÍDICO]'), '.'),
+    h('h4', {}, '5. Onde os dados ficam e quem acessa'),
+    h('p', {}, 'No arquivo de dados (JSON) salvo pela equipe e, quando usada, na nuvem Google Firebase da empresa, separada por obra. O acesso é liberado pelo Portal KZ, por obra e por controle, com e-mail e senha individuais. Os dados não são vendidos nem compartilhados com terceiros; o único provedor técnico é o Google (login e nuvem). O controle não usa cookies de rastreamento nem ferramentas de análise de uso.'),
+    h('h4', {}, '6. Por quanto tempo'),
+    h('p', {}, 'Durante a obra e pelos prazos legais e contratuais de guarda ', pvPreencher('[PRAZO]'), '. Depois disso, os dados são excluídos ou anonimizados.'),
+    h('h4', {}, '7. Seus direitos'),
+    h('p', {}, 'O titular pode pedir confirmação, acesso, correção, anonimização ou exclusão dos seus dados (LGPD, art. 18) pelo e-mail ', pvPreencher('[E-MAIL DO ENCARREGADO]'), '.'));
+}
+
+/** Texto-modelo dos Termos de Uso; natureza explica o que as informacoes do controle sao (e nao sao). */
+function textoTermosPadrao({ natureza } = {}) {
+  return h('div', {},
+    h('h4', {}, '1. Uso interno'),
+    h('p', {}, 'Este controle é de uso interno e restrito à equipe autorizada de ', pvPreencher('[RAZÃO SOCIAL]'), '.'),
+    h('h4', {}, '2. Acesso pessoal'),
+    h('p', {}, 'O login é pessoal e intransferível. Não compartilhe sua senha nem o arquivo de dados com pessoas de fora da equipe.'),
+    h('h4', {}, '3. Natureza das informações'),
+    h('p', {}, natureza || 'As informações deste controle são de gestão da obra. Elas não substituem os documentos e registros oficiais (contábeis, fiscais, trabalhistas, de medição ou de qualidade).'),
+    h('h4', {}, '4. Dados pessoais'),
+    h('p', {}, 'Use os dados pessoais somente para a finalidade deste controle. Não exporte nem envie planilhas com dados pessoais para fora da equipe autorizada.'),
+    h('h4', {}, '5. Cópia de segurança'),
+    h('p', {}, 'Cada usuário é responsável por salvar o arquivo de dados (JSON) ou a versão na nuvem depois de fazer alterações.'),
+    h('h4', {}, '6. Registro de atividades'),
+    h('p', {}, 'Os salvamentos na nuvem ficam registrados com o nome do usuário e a data.'));
+}
+
+let _pvAceito = false;
+let _pvJanela = null;
+
+/**
+ * Janela "Privacidade e Termos de Uso" com as abas Aviso de Privacidade / Termos de Uso.
+ *   abrirPrivacidade({
+ *     aba: 0 | 1,                      // aba aberta
+ *     aceite: false,                   // true: pede "Li e estou de acordo" (Cancelar / Concordo e continuar)
+ *     onAceitar, onCancelar,
+ *     finalidade, dadosPessoais: [], natureza,   // textos proprios do controle (o resto vem do modelo)
+ *     textoPrivacidade, textoTermos,   // opcional: funcoes que devolvem o texto inteiro, no lugar do modelo
+ *   })  -> modal
+ */
+function abrirPrivacidade({
+  aba = 0, aceite = false, onAceitar, onCancelar,
+  finalidade, dadosPessoais, natureza, textoPrivacidade, textoTermos,
+} = {}) {
+  const secoes = [
+    typeof textoPrivacidade === 'function' ? textoPrivacidade() : textoPrivacidadePadrao({ finalidade, dadosPessoais }),
+    typeof textoTermos === 'function' ? textoTermos() : textoTermosPadrao({ natureza }),
+  ];
+  const texto = h('div', { class: 'ctc-pv__texto' });
+  const abas = ['Aviso de Privacidade', 'Termos de Uso'].map((t, i) => h('button', {
+    type: 'button', class: classes('ctc-pv__aba', i === aba && 'is-active'),
+    onClick: () => { abas.forEach((b, k) => b.classList.toggle('is-active', k === i)); texto.replaceChildren(secoes[i]); texto.scrollTop = 0; },
+  }, t));
+  texto.replaceChildren(secoes[aba] || secoes[0]);
+  const caixa = h('input', { type: 'checkbox' });
+  let aceitou = false;
+  const conteudo = [h('div', { class: 'ctc-pv__abas' }, abas), texto];
+  if (aceite) {
+    conteudo.push(h('div', { class: 'ctc-pv__aceite' },
+      h('label', { class: 'ctc-pv__flag' }, caixa,
+        h('span', {}, 'Li e estou de acordo com o ', h('b', {}, 'Aviso de Privacidade'), ' e os ', h('b', {}, 'Termos de Uso'), '.'))));
+  }
+  const modal = criarModal({
+    titulo: h('span', { class: 'ctc-pv__titulo' }, criarIcone('escudo', 18), 'Privacidade e Termos de Uso'),
+    tamanho: 'lg',
+    destruirAoFechar: true,
+    fecharAoClicarFora: !aceite,
+    fecharComEsc: !aceite,
+    conteudo: h('div', { class: 'ctc-pv' }, conteudo),
+    onFechar: () => { if (aceite && !aceitou && typeof onCancelar === 'function') setTimeout(onCancelar, 0); },
+    acoes: aceite
+      ? [{ texto: 'Cancelar', variante: 'outline' },
+        { texto: 'Concordo e continuar', variante: 'primary', onClick: () => {
+          if (!caixa.checked) return false;
+          if (aceitou) return true;   // clique duplo: entra uma vez so
+          aceitou = true;
+          _pvAceito = true;
+          if (typeof onAceitar === 'function') setTimeout(onAceitar, 0);
+          return true;
+        } }]
+      : [{ texto: 'Fechar', variante: 'primary' }],
+  });
+  if (aceite) {
+    modal.elemento.classList.add('ctc-pv--aceite');
+    const ok = [...modal.elemento.querySelectorAll('.ctc-modal__footer .ctc-btn')].pop();
+    ok.disabled = true;
+    caixa.addEventListener('change', () => { ok.disabled = !caixa.checked; });
+  }
+  modal.abrir();
+  return modal;
+}
+
+/**
+ * Pede o aceite uma vez a cada abertura do controle (cada carregamento da pagina) e depois segue direto.
+ *   exigirAceitePrivacidade({ finalidade, dadosPessoais, natureza, onCancelar }, continuar)
+ */
+function exigirAceitePrivacidade(opcoes = {}, continuar) {
+  if (_pvAceito) { continuar(); return; }
+  if (_pvJanela && _pvJanela.estaAberto()) return;   // clique duplo: uma janela so
+  _pvJanela = abrirPrivacidade({ ...opcoes, aceite: true, onAceitar: continuar });
+}
+
+/* ===== compartilhado/acesso-kz.js ===== */
+/* =============================================================================
+   KZ App Standard — compartilhado/acesso-kz.js
+   Versao: 1.7.0  (modulo novo da v1.7: login real no Firebase)
+
+   Substitui, nos aplicativos KZ, a senha mestre e os perfis gravados no JSON
+   por LOGIN DO FIREBASE (e-mail e senha) e PERMISSOES POR OBRA E CONTROLE,
+   garantidas pelas regras do Firestore (ver firestore.rules do Portal KZ).
+
+   Estrutura no Firestore:
+     gestores_gerais/{uid}                         gestores gerais (console)
+     usuarios/{uid}          { nome, email }       criado pela propria pessoa
+     usuarios_email/{email}  { uid, nome }         busca por e-mail
+     obras/{obra}            { nome, sigla, situacao, controles: { id: { nome, url, basico } } }
+     obras/{obra}/membros/{uid}  { uid, nome, email, gestor, papeis: { '*'|controle: 'leitor'|'editor'|'admin' } }
+     obras/{obra}/{controle}/... dados de cada controle
+
+   ESTRUTURA
+   01. Firebase (carregado sob demanda do gstatic)
+   02. Login, conta e senha
+   03. Perfil do usuario: gestor geral, obras e papeis
+   04. Gestao: obras, membros e usuarios
+   05. Telas: login, aguardando liberacao, painel da sessao
+   ========================================================================== */
+
+
+
+/* =============================================================================
+   01. FIREBASE
+   ========================================================================== */
+
+let pronto = null;
+let configFirebase = null;
+
+/**
+ * Inicia o Firebase (app padrao: o login fica compartilhado entre todos os
+ * aplicativos KZ abertos no mesmo endereco). Retorna { auth, db, fa, fs }.
+ */
+function iniciarFirebase(config) {
+  if (!pronto) {
+    configFirebase = config;
+    pronto = (async () => {
+      const endereco = `https://www.gstatic.com/firebasejs/${VERSAO_SDK_FIREBASE}`;
+      const [moduloApp, fa, fs] = await Promise.all([
+        import(`${endereco}/firebase-app.js`),
+        import(`${endereco}/firebase-auth.js`),
+        import(`${endereco}/firebase-firestore.js`),
+      ]);
+      const app = moduloApp.getApps().length ? moduloApp.getApp() : moduloApp.initializeApp(config);
+      return { auth: fa.getAuth(app), db: fs.getFirestore(app), fa, fs };
+    })().catch((erro) => { pronto = null; throw new Error(traduzirErroAcesso(erro)); });
+  }
+  return pronto;
+}
+
+async function sdk() {
+  if (!pronto) throw new Error('Firebase não iniciado: chame iniciarFirebase(config) antes.');
+  return pronto;
+}
+
+/** Mensagens em portugues para os erros do Firebase. */
+function traduzirErroAcesso(erro) {
+  const codigo = (erro && (erro.code || erro.message)) || String(erro);
+  const mapa = {
+    'auth/invalid-credential': 'E-mail ou senha incorretos.',
+    'auth/wrong-password': 'Senha atual incorreta.',
+    'auth/invalid-email': 'E-mail inválido.',
+    'auth/user-disabled': 'Usuário desativado. Fale com o gestor.',
+    'auth/too-many-requests': 'Muitas tentativas. Aguarde alguns minutos ou redefina a senha.',
+    'auth/network-request-failed': 'Sem conexão com a internet.',
+    'auth/email-already-in-use': 'Já existe uma conta com este e-mail. Use "Entrar" ou "Esqueci a senha".',
+    'auth/weak-password': 'Senha fraca: use pelo menos 8 caracteres.',
+    'auth/admin-restricted-operation': 'O cadastro de novas contas está desativado. Peça ao gestor para criar o seu acesso.',
+    'auth/operation-not-allowed': 'Login por e-mail e senha não está ativado no Firebase.',
+    'auth/requires-recent-login': 'Por segurança, saia e entre de novo antes de trocar a senha.',
+    'permission-denied': 'Você não tem permissão para esta ação.',
+    unavailable: 'O Firebase não respondeu. Verifique a internet.',
+  };
+  if (mapa[codigo]) return mapa[codigo];
+  if (/permission/i.test(codigo)) return mapa['permission-denied'];
+  if (/importing|dynamically imported module|Failed to load module/i.test(codigo)) return 'Não foi possível carregar o Firebase. Verifique a internet ou se o acesso a gstatic.com está liberado.';
+  return codigo;
+}
+
+async function executar(operacao) {
+  try { return await operacao(await sdk()); }
+  catch (erro) {
+    const traduzido = new Error(traduzirErroAcesso(erro));
+    if (erro && erro.code) traduzido.code = erro.code;
+    throw traduzido;
+  }
+}
+
+
+/* =============================================================================
+   02. LOGIN, CONTA E SENHA
+   ========================================================================== */
+
+/** Chama onMudar(usuario | null) a cada entrada/saida. Ignora sessoes anonimas antigas. */
+async function observarLogin(onMudar) {
+  const { auth, fa } = await sdk();
+  return fa.onAuthStateChanged(auth, (usuario) => {
+    if (usuario && usuario.isAnonymous) { fa.signOut(auth); return; }
+    onMudar(usuario || null);
+  });
+}
+
+const entrar = (email, senha) => executar(({ auth, fa }) =>
+  fa.signInWithEmailAndPassword(auth, String(email).trim(), senha));
+
+const sair = () => executar(({ auth, fa }) => fa.signOut(auth));
+
+/** Envia o e-mail de redefinicao. Nao revela se o e-mail existe. */
+async function redefinirSenha(email) {
+  try { await executar(({ auth, fa }) => fa.sendPasswordResetEmail(auth, String(email).trim())); }
+  catch (erro) { if (/inválido|internet/i.test(erro.message)) throw erro; }
+}
+
+/** Cria a conta e o cadastro (usuarios + usuarios_email). A pessoa fica aguardando liberacao. */
+function criarConta({ nome, email, senha }) {
+  return executar(async ({ auth, db, fa, fs }) => {
+    const cred = await fa.createUserWithEmailAndPassword(auth, String(email).trim(), senha);
+    const u = cred.user;
+    const nomeLimpo = String(nome).trim();
+    await fa.updateProfile(u, { displayName: nomeLimpo });
+    await fs.setDoc(fs.doc(db, 'usuarios', u.uid), { nome: nomeLimpo, email: u.email, criadoEm: new Date().toISOString() });
+    await fs.setDoc(fs.doc(db, 'usuarios_email', u.email), { uid: u.uid, nome: nomeLimpo });
+    return u;
+  });
+}
+
+/** Senha aleatoria forte (usada quando a pessoa vai criar a propria senha pelo e-mail). */
+function senhaAleatoria() {
+  const letras = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%';
+  const bytes = crypto.getRandomValues(new Uint8Array(24));
+  return Array.from(bytes, (b) => letras[b % letras.length]).join('');
+}
+
+/**
+ * Cadastra OUTRA pessoa pelo Portal, sem trocar o login de quem esta cadastrando.
+ * Usa uma segunda instancia do Firebase so em memoria: a conta nova grava o proprio
+ * cadastro (como as regras exigem) e a sessao temporaria e encerrada em seguida.
+ *   cadastrarPessoa({ nome, email, senha })  // sem senha: gera uma aleatoria
+ * Retorna { uid, nome, email, jaExistia }.
+ */
+function cadastrarPessoa({ nome, email, senha }) {
+  return executar(async ({ db, fs }) => {
+    const nomeLimpo = String(nome).trim();
+    const emailLimpo = String(email).trim().toLowerCase();
+    const existente = await fs.getDoc(fs.doc(db, 'usuarios_email', emailLimpo));
+    if (existente.exists()) return { ...existente.data(), email: emailLimpo, jaExistia: true };
+
+    const endereco = `https://www.gstatic.com/firebasejs/${VERSAO_SDK_FIREBASE}`;
+    const [moduloApp, fa2, fs2] = await Promise.all([
+      import(`${endereco}/firebase-app.js`),
+      import(`${endereco}/firebase-auth.js`),
+      import(`${endereco}/firebase-firestore.js`),
+    ]);
+    const nomeApp = `kz-cadastro-${Date.now()}`;
+    const app2 = moduloApp.initializeApp(configFirebase, nomeApp);
+    try {
+      const auth2 = fa2.initializeAuth(app2, { persistence: fa2.inMemoryPersistence });
+      let cred;
+      try {
+        cred = await fa2.createUserWithEmailAndPassword(auth2, emailLimpo, senha || senhaAleatoria());
+      } catch (erro) {
+        if (erro && erro.code === 'auth/email-already-in-use') {
+          const e = new Error('Já existe um login com este e-mail, mas sem cadastro no Portal.');
+          e.code = 'conta-sem-cadastro';
+          throw e;
+        }
+        throw erro;
+      }
+      try {
+        await fa2.updateProfile(cred.user, { displayName: nomeLimpo });
+        const db2 = fs2.getFirestore(app2);
+        await fs2.setDoc(fs2.doc(db2, 'usuarios', cred.user.uid), { nome: nomeLimpo, email: cred.user.email, criadoEm: new Date().toISOString() });
+        await fs2.setDoc(fs2.doc(db2, 'usuarios_email', cred.user.email), { uid: cred.user.uid, nome: nomeLimpo });
+      } catch (erro) {
+        // nao deixa conta pela metade: desfaz o login criado e informa o erro
+        await fa2.deleteUser(cred.user).catch(() => {});
+        throw erro;
+      }
+      await fa2.signOut(auth2);
+      return { uid: cred.user.uid, nome: nomeLimpo, email: cred.user.email, jaExistia: false };
+    } finally {
+      moduloApp.deleteApp(app2).catch(() => {});
+    }
+  });
+}
+
+/**
+ * E-mail para a pessoa criar (ou trocar) a senha. Depois de criar, o link leva ao Portal.
+ * Se o dominio do Portal ainda nao estiver autorizado no Firebase, envia sem o link de retorno.
+ */
+async function enviarEmailDeSenha(email, urlRetorno) {
+  const { auth, fa } = await sdk();
+  const destino = String(email).trim();
+  try {
+    await fa.sendPasswordResetEmail(auth, destino, urlRetorno ? { url: urlRetorno } : undefined);
+    return { comRetorno: Boolean(urlRetorno) };
+  } catch (erro) {
+    if (urlRetorno && /unauthorized-continue-uri|invalid-continue-uri|domain/i.test(erro.code || erro.message)) {
+      await fa.sendPasswordResetEmail(auth, destino);
+      return { comRetorno: false };
+    }
+    throw new Error(traduzirErroAcesso(erro));
+  }
+}
+
+/** Troca a senha de quem esta logado (confirma a senha atual antes). */
+function trocarSenha(senhaAtual, novaSenha) {
+  return executar(async ({ auth, fa }) => {
+    const u = auth.currentUser;
+    await fa.reauthenticateWithCredential(u, fa.EmailAuthProvider.credential(u.email, senhaAtual));
+    await fa.updatePassword(u, novaSenha);
+  });
+}
+
+
+/** Altera o nome de quem esta logado (cadastro e perfil do Firebase). */
+function alterarMeuNome(nome) {
+  return executar(async ({ auth, db, fa, fs }) => {
+    const u = auth.currentUser;
+    const nomeLimpo = String(nome || '').trim();
+    await fs.updateDoc(fs.doc(db, 'usuarios', u.uid), { nome: nomeLimpo });
+    await fa.updateProfile(u, { displayName: nomeLimpo });
+  });
+}
+
+
+/* =============================================================================
+   03. PERFIL DO USUARIO
+   ========================================================================== */
+
+const PAPEIS = { leitor: 'Leitor', editor: 'Editor', admin: 'Admin' };
+const NIVEL = { '': 0, leitor: 1, editor: 2, admin: 3 };
+
+/**
+ * Papel efetivo de um membro em um controle ('' = sem acesso). Gestor = admin de tudo.
+ * papeis[controle] = 'nenhum' bloqueia um controle mesmo quando '*' libera os demais.
+ */
+function papelNoControle(membro, controle) {
+  if (!membro) return '';
+  if (membro.gestor) return 'admin';
+  const papeis = membro.papeis || {};
+  const papel = papeis[controle] || papeis['*'] || '';
+  return PAPEIS[papel] ? papel : '';
+}
+const podeEditarPapel = (papel) => NIVEL[papel] >= NIVEL.editor;
+
+/**
+ * Carrega quem e o usuario e o que ele acessa:
+ * { uid, email, nome, gestorGeral, obras: [{ id, nome, sigla, situacao, controles, membro }] }
+ * Para o gestor geral, todas as obras aparecem como gestor.
+ */
+function carregarPerfil(usuario) {
+  return executar(async ({ db, fs }) => {
+    const [gg, cadastro, obrasSnap] = await Promise.all([
+      fs.getDoc(fs.doc(db, 'gestores_gerais', usuario.uid)),
+      fs.getDoc(fs.doc(db, 'usuarios', usuario.uid)),
+      fs.getDocs(fs.collection(db, 'obras')),
+    ]);
+    const gestorGeral = gg.exists();
+    const obras = [];
+    await Promise.all(obrasSnap.docs.map(async (d) => {
+      let membro = null;
+      if (gestorGeral) membro = { gestor: true, papeis: { '*': 'admin' } };
+      else {
+        const m = await fs.getDoc(fs.doc(db, 'obras', d.id, 'membros', usuario.uid));
+        if (m.exists()) membro = m.data();
+      }
+      if (membro) obras.push({ id: d.id, ...d.data(), membro });
+    }));
+    obras.sort((a, b) => String(a.nome).localeCompare(String(b.nome), 'pt-BR'));
+    return {
+      uid: usuario.uid,
+      email: usuario.email,
+      nome: (cadastro.exists() && cadastro.data().nome) || usuario.displayName || usuario.email,
+      temCadastro: cadastro.exists(),
+      gestorGeral,
+      obras,
+    };
+  });
+}
+
+/**
+ * Obra dos aplicativos: vem do Portal (?obra=wsf3) ou da ultima obra escolhida no Portal.
+ * Retorna '' quando o aplicativo foi aberto sem obra.
+ */
+function obraDaUrl() {
+  let o = new URLSearchParams(window.location.search).get('obra');
+  if (!o) { try { o = localStorage.getItem('kz-portal-obra'); } catch { o = null; } }
+  return String(o || '').toLowerCase().replace(/[^a-z0-9-]/g, '');
+}
+
+/**
+ * Perfil de quem esta logado em um controle de uma obra.
+ * Retorna { papel: ''|'leitor'|'editor'|'admin', obra: { id, nome, sigla, ... } | null, nome }.
+ */
+function papelNaObra(obra, controle) {
+  return executar(async ({ auth, db, fs }) => {
+    const u = auth.currentUser;
+    const [gg, m, o, cadastro] = await Promise.all([
+      fs.getDoc(fs.doc(db, 'gestores_gerais', u.uid)),
+      fs.getDoc(fs.doc(db, 'obras', obra, 'membros', u.uid)),
+      fs.getDoc(fs.doc(db, 'obras', obra)),
+      fs.getDoc(fs.doc(db, 'usuarios', u.uid)),
+    ]);
+    const nome = (cadastro.exists() && cadastro.data().nome) || u.displayName || u.email;
+    if (!o.exists()) return { papel: '', obra: null, nome };
+    const papel = gg.exists() ? 'admin' : (m.exists() ? papelNoControle(m.data(), controle) : '');
+    return { papel, obra: { id: obra, ...o.data() }, nome };
+  });
+}
+
+/**
+ * Obras em que quem esta logado tem acesso a um controle (para abrir o controle direto,
+ * sem passar pelo Portal). Retorna [{ id, nome, sigla, papel }], ordenado pelo nome.
+ */
+function obrasComAcesso(controle) {
+  return executar(async ({ auth, db, fs }) => {
+    const u = auth.currentUser;
+    const [gg, obras] = await Promise.all([
+      fs.getDoc(fs.doc(db, 'gestores_gerais', u.uid)),
+      fs.getDocs(fs.collection(db, 'obras')),
+    ]);
+    const lista = await Promise.all(obras.docs.map(async (o) => {
+      if (o.data().situacao === 'encerrada' && !gg.exists()) return null;
+      let papel = '';
+      if (gg.exists()) papel = 'admin';
+      else {
+        const m = await fs.getDoc(fs.doc(db, 'obras', o.id, 'membros', u.uid));
+        if (m.exists()) papel = papelNoControle(m.data(), controle);
+      }
+      return papel ? { id: o.id, nome: o.data().nome, sigla: o.data().sigla, papel } : null;
+    }));
+    return lista.filter(Boolean).sort((a, b) => String(a.nome).localeCompare(String(b.nome), 'pt-BR'));
+  });
+}
+
+/**
+ * Tela para escolher a obra quando a pessoa tem acesso ao controle em mais de uma.
+ *   escolherObra({ titulo, obras, onEscolher(obra), onSair })  -> { remover }
+ */
+function criarTelaEscolhaObra({ logo = 'KZ', titulo, obras, onEscolher, onSair }) {
+  const elemento = cartaoEntrada({ logo, titulo, subtitulo: 'Escolha a obra' },
+    h('section', { class: 'ctc-landing__section' },
+      ...obras.map((o) => criarBotao({
+        texto: `${o.sigla} — ${o.nome}`, variante: 'outline', bloco: true,
+        onClick: () => { elemento.remove(); onEscolher(o); },
+      })),
+      criarBotao({ texto: 'Sair', icone: 'sair', variante: 'ghost', bloco: true, onClick: onSair })));
+  document.body.append(elemento);
+  return { remover: () => elemento.remove() };
+}
+
+/** Tela de aviso dos controles (sem acesso, obra nao encontrada etc.), sem citar o Portal. */
+function criarTelaAviso({ logo = 'KZ', titulo, aviso, mensagem, acoes = [], onSair }) {
+  const elemento = cartaoEntrada({ logo, titulo },
+    h('section', { class: 'ctc-landing__section' },
+      criarAlerta({ tipo: 'warning', titulo: aviso, mensagem }),
+      ...acoes,
+      criarBotao({ texto: 'Sair', icone: 'sair', variante: 'ghost', bloco: true, onClick: onSair })));
+  document.body.append(elemento);
+  return { remover: () => elemento.remove() };
+}
+
+/**
+ * Versoes salvas de um controle DENTRO da obra, usando o login do Firebase.
+ * Mesmos metodos e formato do armazenamento de versoes do padrao:
+ *   obras/{obra}/{controle}/{id}            -> { nome, salvoEm, autor, tamanho }
+ *   obras/{obra}/{controle}_conteudo/{id}   -> { conteudo: "<base JSON em texto>" }
+ */
+function criarArmazenamentoObra({ obra, controle, limite = 900000 }) {
+  const colecao = ['obras', obra, controle];
+  const colecaoConteudo = ['obras', obra, `${controle}_conteudo`];
+  const serializar = (base) => {
+    const conteudo = JSON.stringify(base);
+    if (conteudo.length > limite) throw new Error(`A base tem ${Math.round(conteudo.length / 1024)} KB e passa do limite de cerca de 900 KB por salvamento. Reduza a logo ou fale com o suporte.`);
+    return conteudo;
+  };
+  return {
+    descricao: `Nuvem KZ — obra ${obra.toUpperCase()}`,
+    usandoFirebase: () => true,
+    obterConfig: () => null,
+    configurar: async () => { throw new Error('A nuvem é configurada pelo Portal KZ.'); },
+    removerConfig: () => {},
+    listar: () => executar(async ({ db, fs }) => {
+      const r = await fs.getDocs(fs.query(fs.collection(db, ...colecao), fs.orderBy('salvoEm', 'desc')));
+      return r.docs.map((d) => ({ id: d.id, ...d.data() }));
+    }),
+    salvar: ({ nome, base, autor }) => executar(async ({ db, fs }) => {
+      const conteudo = serializar(base);
+      const ref = fs.doc(fs.collection(db, ...colecao));
+      const meta = { nome: String(nome).trim(), salvoEm: new Date().toISOString(), autor: autor || '', tamanho: conteudo.length };
+      const lote = fs.writeBatch(db);
+      lote.set(ref, meta);
+      lote.set(fs.doc(db, ...colecaoConteudo, ref.id), { conteudo });
+      await lote.commit();
+      return { id: ref.id, ...meta };
+    }),
+    substituir: (id, { base, autor }) => executar(async ({ db, fs }) => {
+      const conteudo = serializar(base);
+      const refMeta = fs.doc(db, ...colecao, id);
+      const atual = await fs.getDoc(refMeta);
+      if (!atual.exists()) throw new Error('Versão não encontrada na nuvem.');
+      const meta = { ...atual.data(), salvoEm: new Date().toISOString(), autor: autor || atual.data().autor || '', tamanho: conteudo.length };
+      const lote = fs.writeBatch(db);
+      lote.set(refMeta, meta);
+      lote.set(fs.doc(db, ...colecaoConteudo, id), { conteudo });
+      await lote.commit();
+      return { id, ...meta };
+    }),
+    abrir: (id) => executar(async ({ db, fs }) => {
+      const [meta, dados] = await Promise.all([fs.getDoc(fs.doc(db, ...colecao, id)), fs.getDoc(fs.doc(db, ...colecaoConteudo, id))]);
+      if (!meta.exists() || !dados.exists()) throw new Error('Versão não encontrada na nuvem.');
+      return { id, ...meta.data(), base: JSON.parse(dados.data().conteudo) };
+    }),
+    remover: (id) => executar(async ({ db, fs }) => {
+      const lote = fs.writeBatch(db);
+      lote.delete(fs.doc(db, ...colecao, id));
+      lote.delete(fs.doc(db, ...colecaoConteudo, id));
+      await lote.commit();
+    }),
+  };
+}
+
+/** Garante o cadastro de quem foi criado pelo console (sem passar por "Criar conta"). */
+function garantirCadastro(usuario, nome) {
+  return executar(async ({ db, fs }) => {
+    const nomeLimpo = String(nome || usuario.displayName || usuario.email.split('@')[0]).trim();
+    await fs.setDoc(fs.doc(db, 'usuarios', usuario.uid), { nome: nomeLimpo, email: usuario.email, criadoEm: new Date().toISOString() });
+    const ref = fs.doc(db, 'usuarios_email', usuario.email);
+    if (!(await fs.getDoc(ref)).exists()) await fs.setDoc(ref, { uid: usuario.uid, nome: nomeLimpo });
+  });
+}
+
+
+/* =============================================================================
+   04. GESTAO: OBRAS, MEMBROS E USUARIOS
+   ========================================================================== */
+
+/** Codigo da obra a partir da sigla: "WSF3" -> "wsf3", "Obra Nova 1" -> "obra-nova-1". */
+function codigoObra(texto) {
+  return String(texto || '').normalize('NFD').replace(/[̀-ͯ]/g, '')
+    .toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40);
+}
+
+/** Cria uma obra (gestor geral). Falha se o codigo ja existir. */
+function criarObra({ codigo, nome, sigla, controles, autor }) {
+  return executar(async ({ db, fs }) => {
+    const ref = fs.doc(db, 'obras', codigo);
+    if ((await fs.getDoc(ref)).exists()) throw new Error(`Já existe uma obra com o código "${codigo}".`);
+    const agora = new Date().toISOString();
+    await fs.setDoc(ref, { nome, sigla, situacao: 'ativa', controles, criadoEm: agora, criadoPor: autor, atualizadoEm: agora, atualizadoPor: autor });
+  });
+}
+
+/** Atualiza campos da obra (gestor geral: tudo; gestor da obra: so "controles"). */
+const atualizarObra = (codigo, campos, autor) => executar(({ db, fs }) =>
+  fs.updateDoc(fs.doc(db, 'obras', codigo), { ...campos, atualizadoEm: new Date().toISOString(), atualizadoPor: autor }));
+
+/**
+ * Grava so os controles que mudaram (controles.<id>), sem regravar a lista inteira:
+ * assim duas pessoas mexendo na mesma obra nao apagam a alteracao uma da outra.
+ * alterados: { id: controle }  removidos: [id]
+ */
+const atualizarControlesObra = (codigo, alterados, removidos, autor) => executar(({ db, fs }) => {
+  const args = [];
+  Object.entries(alterados).forEach(([id, c]) => args.push(new fs.FieldPath('controles', id), c));
+  removidos.forEach((id) => args.push(new fs.FieldPath('controles', id), fs.deleteField()));
+  args.push('atualizadoEm', new Date().toISOString(), 'atualizadoPor', autor);
+  return fs.updateDoc(fs.doc(db, 'obras', codigo), ...args);
+});
+
+const listarMembros = (obra) => executar(async ({ db, fs }) =>
+  (await fs.getDocs(fs.collection(db, 'obras', obra, 'membros'))).docs.map((d) => d.data()));
+
+const salvarMembro = (obra, membro, autor) => executar(({ db, fs }) =>
+  fs.setDoc(fs.doc(db, 'obras', obra, 'membros', membro.uid), {
+    uid: membro.uid, nome: membro.nome || '', email: membro.email || '',
+    gestor: Boolean(membro.gestor), papeis: membro.papeis || {},
+    atualizadoEm: new Date().toISOString(), atualizadoPor: autor,
+  }));
+
+const removerMembro = (obra, uid) => executar(({ db, fs }) =>
+  fs.deleteDoc(fs.doc(db, 'obras', obra, 'membros', uid)));
+
+/** Procura uma conta pelo e-mail exato. Retorna { uid, nome, email } ou null. */
+const buscarUsuarioPorEmail = (email) => executar(async ({ db, fs }) => {
+  const limpo = String(email || '').trim().toLowerCase();
+  const d = await fs.getDoc(fs.doc(db, 'usuarios_email', limpo));
+  return d.exists() ? { ...d.data(), email: limpo } : null;
+});
+
+/** Quantos documentos ha numa colecao (caminho em partes: ['obras', 'wsf3', 'efetivo']). */
+const contarDocumentos = (partes) => executar(async ({ db, fs }) =>
+  (await fs.getCountFromServer(fs.collection(db, ...partes))).data().count);
+
+/**
+ * Copia uma colecao antiga (formato de antes do Portal) para obras/{obra}/{controle}.
+ * - A colecao antiga NAO e alterada (fica como backup).
+ * - Documento que ja existe no destino e foi atualizado DEPOIS da origem nao e sobrescrito.
+ * - comConteudo: versoes do padrao (lista em "origem" + conteudo em "origem_conteudo"):
+ *   o conteudo de cada versao e copiado JUNTO com a lista, com a mesma decisao.
+ * Retorna { total, copiados, ignorados }.
+ */
+function migrarColecao({ origem, obra, controle, comConteudo = false, onProgresso }) {
+  return executar(async ({ db, fs }) => {
+    const snap = await fs.getDocs(fs.collection(db, origem));
+    const dataDe = (d) => String(d.updatedAt || d.atualizadoEm || d.salvoEmISO || d.salvoEm || d.createdAt || '');
+    let copiados = 0;
+    let ignorados = 0;
+    for (const doc of snap.docs) {
+      const destino = fs.doc(db, 'obras', obra, controle, doc.id);
+      const dados = doc.data();
+      const atual = await fs.getDoc(destino);
+      if (atual.exists() && dataDe(atual.data()) > dataDe(dados)) {
+        ignorados += 1;
+      } else {
+        const marca = { _migradoDe: origem, _migradoEm: new Date().toISOString() };
+        if (comConteudo) {
+          const conteudo = await fs.getDoc(fs.doc(db, `${origem}_conteudo`, doc.id));
+          const lote = fs.writeBatch(db);
+          lote.set(destino, { ...dados, ...marca });
+          if (conteudo.exists()) lote.set(fs.doc(db, 'obras', obra, `${controle}_conteudo`, doc.id), conteudo.data());
+          await lote.commit();
+        } else {
+          await fs.setDoc(destino, { ...dados, ...marca });
+        }
+        copiados += 1;
+      }
+      if (typeof onProgresso === 'function') onProgresso(copiados + ignorados, snap.size);
+    }
+    return { total: snap.size, copiados, ignorados };
+  });
+}
+
+/** Todos os cadastros (somente gestor geral). */
+const listarUsuarios = () => executar(async ({ db, fs }) =>
+  (await fs.getDocs(fs.collection(db, 'usuarios'))).docs.map((d) => ({ uid: d.id, ...d.data() })));
+
+
+/* =============================================================================
+   05. TELAS
+   ========================================================================== */
+
+function cartaoEntrada({ logo, titulo, subtitulo, rodape }, ...secoes) {
+  return h('div', { class: 'ctc-landing' },
+    h('div', { class: 'ctc-landing__card' },
+      h('div', { class: 'ctc-landing__brand' },
+        logo ? h('div', { class: 'ctc-landing__logo' }, conteudoLogo(logo)) : null,
+        h('h1', { class: 'ctc-landing__title' }, titulo),
+        subtitulo ? h('p', { class: 'ctc-landing__subtitle' }, subtitulo) : null),
+      ...secoes,
+      rodape ? h('div', { class: 'ctc-landing__footer' }, rodape) : null));
+}
+
+function abrirCriarConta() {
+  const formulario = criarFormulario({
+    colunas: 1,
+    semBotoes: true,
+    campos: [
+      { nome: 'nome', rotulo: 'Nome completo', obrigatorio: true, regras: { minCaracteres: 3, maxCaracteres: 80 } },
+      { nome: 'email', rotulo: 'E-mail', tipo: 'email', obrigatorio: true, atributos: { autocomplete: 'username' } },
+      { nome: 'senha', rotulo: 'Senha (mínimo 8 caracteres)', tipo: 'senha', obrigatorio: true, regras: { minCaracteres: 8 }, atributos: { autocomplete: 'new-password' } },
+      {
+        nome: 'senha2', rotulo: 'Repita a senha', tipo: 'senha', obrigatorio: true, atributos: { autocomplete: 'new-password' },
+        regras: { validar: (v, valores) => (v === valores.senha ? true : 'As senhas não conferem.') },
+      },
+    ],
+    onEnviar: async (v) => {
+      try {
+        await criarConta(v);
+        modal.fechar();
+        toast.sucesso('Conta criada', 'Aguarde um gestor liberar o seu acesso às obras.');
+      } catch (erro) {
+        formulario.definirErro(/e-mail/i.test(erro.message) ? 'email' : 'senha', erro.message);
+      }
+    },
+  });
+  const modal = criarModal({
+    titulo: 'Criar conta',
+    tamanho: 'sm',
+    destruirAoFechar: true,
+    conteudo: [
+      criarAlerta({ tipo: 'info', mensagem: 'Depois de criar a conta, um gestor precisa liberar as obras e os controles que você vai acessar.' }),
+      formulario.elemento,
+    ],
+    acoes: [
+      { texto: 'Cancelar', variante: 'outline' },
+      { texto: 'Criar conta', variante: 'primary', fechar: false, onClick: () => formulario.enviar() },
+    ],
+  });
+  modal.abrir();
+}
+
+async function abrirEsqueciSenha(emailInicial = '') {
+  const email = await solicitarValor({
+    titulo: 'Redefinir senha',
+    rotulo: 'Seu e-mail',
+    tipo: 'email',
+    valor: emailInicial,
+    obrigatorio: true,
+    textoConfirmar: 'Enviar link',
+  });
+  if (!email) return;
+  try {
+    await redefinirSenha(email);
+    toast.sucesso('Verifique seu e-mail', 'Se o e-mail estiver cadastrado, chegará um link para criar nova senha (veja também o spam).');
+  } catch (erro) {
+    toast.erro('Não foi possível enviar', erro.message);
+  }
+}
+
+/**
+ * Tela de login (substitui a tela de entrada com senha mestre da v1.6).
+ *   criarTelaLogin({ logo, titulo, subtitulo, rodape, permitirCriarConta })
+ * O que acontece depois do login e decidido por observarLogin no aplicativo.
+ */
+function criarTelaLogin({ logo, titulo = 'Aplicativo KZ', subtitulo = 'Entre com seu e-mail e senha', rodape, permitirCriarConta = true } = {}) {
+  const formulario = criarFormulario({
+    colunas: 1,
+    textoEnviar: 'Entrar',
+    campos: [
+      { nome: 'email', rotulo: 'E-mail', tipo: 'email', obrigatorio: true, atributos: { autocomplete: 'username' } },
+      { nome: 'senha', rotulo: 'Senha', tipo: 'senha', obrigatorio: true, atributos: { autocomplete: 'current-password' } },
+    ],
+    onEnviar: async ({ email, senha }) => {
+      try { await entrar(email, senha); }
+      catch (erro) { formulario.definirErro('senha', erro.message); }
+    },
+  });
+
+  const elemento = cartaoEntrada({ logo, titulo, subtitulo, rodape },
+    h('section', { class: 'ctc-landing__section' },
+      h('div', { class: 'ctc-landing__section-title' }, 'Acesso'),
+      formulario.elemento,
+      criarBotao({ texto: 'Esqueci a senha', variante: 'ghost', bloco: true, onClick: () => abrirEsqueciSenha(formulario.obterValores().email) })),
+    permitirCriarConta ? h('section', { class: 'ctc-landing__section' },
+      h('div', { class: 'ctc-landing__section-title' }, 'Primeiro acesso'),
+      criarBotao({ texto: 'Criar conta', icone: 'usuario', variante: 'outline', bloco: true, onClick: abrirCriarConta })) : null);
+
+  return {
+    elemento,
+    mostrar: (alvo = document.body) => { formulario.limparErros(); alvo.append(elemento); },
+    remover: () => elemento.remove(),
+  };
+}
+
+/** Tela de quem entrou mas ainda nao tem nenhuma obra liberada. */
+function criarTelaAguardando({ logo, titulo, perfil, rodape, onAtualizar, onSair }) {
+  const botaoAtualizar = criarBotao({ texto: 'Verificar de novo', icone: 'check', variante: 'primary', bloco: true });
+  botaoAtualizar.addEventListener('click', () => comCarregamento(botaoAtualizar, onAtualizar));
+  const elemento = cartaoEntrada({ logo, titulo, subtitulo: `Olá, ${perfil.nome}`, rodape },
+    h('section', { class: 'ctc-landing__section' },
+      criarAlerta({
+        tipo: 'info',
+        titulo: 'Aguardando liberação',
+        mensagem: `Sua conta (${perfil.email}) foi criada, mas ainda não tem nenhuma obra liberada. Peça ao gestor da sua obra para adicionar você.`,
+      }),
+      botaoAtualizar,
+      criarBotao({ texto: 'Sair', icone: 'sair', variante: 'outline', bloco: true, onClick: onSair })));
+  return { elemento, mostrar: (alvo = document.body) => alvo.append(elemento), remover: () => elemento.remove() };
+}
+
+function abrirTrocarSenha() {
+  const formulario = criarFormulario({
+    colunas: 1,
+    semBotoes: true,
+    campos: [
+      { nome: 'atual', rotulo: 'Senha atual', tipo: 'senha', obrigatorio: true, atributos: { autocomplete: 'current-password' } },
+      { nome: 'nova', rotulo: 'Nova senha (mínimo 8 caracteres)', tipo: 'senha', obrigatorio: true, regras: { minCaracteres: 8 }, atributos: { autocomplete: 'new-password' } },
+      {
+        nome: 'nova2', rotulo: 'Repita a nova senha', tipo: 'senha', obrigatorio: true, atributos: { autocomplete: 'new-password' },
+        regras: { validar: (v, valores) => (v === valores.nova ? true : 'As senhas não conferem.') },
+      },
+    ],
+    onEnviar: async ({ atual, nova }) => {
+      try {
+        await trocarSenha(atual, nova);
+        modal.fechar();
+        toast.sucesso('Senha alterada', 'Use a nova senha no próximo acesso.');
+      } catch (erro) {
+        formulario.definirErro(/atual|incorret/i.test(erro.message) ? 'atual' : 'nova', erro.message);
+      }
+    },
+  });
+  const modal = criarModal({
+    titulo: 'Trocar senha',
+    tamanho: 'sm',
+    destruirAoFechar: true,
+    conteudo: formulario.elemento,
+    acoes: [
+      { texto: 'Cancelar', variante: 'outline' },
+      { texto: 'Trocar senha', variante: 'primary', fechar: false, onClick: () => formulario.enviar() },
+    ],
+  });
+  modal.abrir();
+}
+
+/**
+ * Painel da sessao (botao do canto superior direito):
+ *   abrirPainelSessao({ perfil, descricao, abasExtras: [{ id, texto, conteudo }], onSair, onNomeAlterado })
+ */
+function abrirPainelSessao({ perfil, descricao = '', abasExtras = [], onSair, onNomeAlterado }) {
+  let modal = null;
+  async function alterarNome() {
+    modal.fechar();
+    const nome = await solicitarValor({
+      titulo: 'Alterar meu nome', rotulo: 'Nome completo', valor: perfil.nome, obrigatorio: true,
+      regras: { minCaracteres: 3, maxCaracteres: 80 }, textoConfirmar: 'Salvar',
+    });
+    if (!nome || nome.trim() === perfil.nome) return;
+    try {
+      await alterarMeuNome(nome);
+      toast.sucesso('Nome alterado', nome.trim());
+      if (typeof onNomeAlterado === 'function') onNomeAlterado(nome.trim());
+    } catch (erro) {
+      toast.erro('Nome não alterado', erro.message);
+    }
+  }
+  const sessao = h('div', { class: 'ctc-stack' },
+    h('p', { class: 'ctc-text-strong' }, perfil.nome),
+    h('p', { class: 'ctc-text-muted ctc-text-sm' }, perfil.email),
+    descricao ? h('p', { class: 'ctc-text-sm' }, descricao) : null,
+    criarAlerta({ tipo: 'info', mensagem: 'Você continua conectado neste navegador até clicar em "Sair". Em computador compartilhado, sempre saia ao terminar.' }),
+    h('div', { class: 'ctc-cluster' },
+      criarBotao({ texto: 'Alterar meu nome', icone: 'editar', variante: 'outline', onClick: alterarNome }),
+      criarBotao({ texto: 'Trocar senha', icone: 'configuracao', variante: 'outline', onClick: () => { modal.fechar(); abrirTrocarSenha(); } }),
+      criarBotao({ texto: 'Sair', icone: 'sair', variante: 'danger-soft', onClick: () => { modal.fechar(); onSair(); } })));
+  const abas = criarAbas({
+    dentroDeModal: true,
+    abas: [{ id: 'sessao', texto: 'Sessão', conteudo: sessao }, ...abasExtras],
+  });
+  modal = criarModal({
+    titulo: 'Sessão',
+    destruirAoFechar: true,
+    conteudo: abas.elemento,
+    acoes: [{ texto: 'Fechar', variante: 'primary' }],
+  });
+  modal.abrir();
+}
+
 /* ===== app.js ===== */
 /* =============================================================================
    CTC App Base — app.js
-   Versao: 1.6.0 (modelo) — Organograma 1.0.0
-   Organograma de obra / consorcio no padrao CTC App Standard.
-   EXCECAO PEDIDA PELO USUARIO (04/12/2026): sem tela de entrada e sem perfis.
-   O app abre direto em modo de edicao; abrir / salvar (arquivo e nuvem) ficam no
-   botao Controlador, e salvar na nuvem nao pede senha.
+   Versao: 1.7.0 (modelo) — Organograma 2.0.0
+   Organograma de obra / consorcio no padrao CTC App Standard v1.10.0.
+   2.0.0 (04/12/2026): fluxo de abertura do Grupo CSD: login do Portal KZ ->
+          Privacidade e Termos de Uso -> tela de entrada (perfis pelo papel no Portal)
+          -> carregamento com as etapas do organograma -> boas-vindas. Nuvem da obra.
+   1.0.0: organograma no padrao CTC, abrindo direto em edicao (sem tela de entrada).
 
    REGRAS DESTE ARQUIVO
    - Interface montada SOMENTE com componentes de ./compartilhado/componentes.js
    - Logica comum SOMENTE de ./compartilhado/funcionalidades.js
+   - Login e nuvem do Portal KZ SOMENTE de ./compartilhado/acesso-kz.js
    - Nenhuma aparencia propria: telas com componentes e classes ctc-*; o desenho do
      organograma e um SVG cujos atributos (posicao, cor do cartao) vem dos dados
    - Base de demonstracao com dados FICTICIOS
@@ -6620,9 +7717,11 @@ function mostrarCarregamento(tipo, sub = '', { logo, rodape = '', titulo, etapas
    03. Layout (posicao dos cargos)
    04. Desenho (SVG)
    05. Pagina: Organograma
-   06. Pagina: Cargos (tabela + edicao)
-   07. Montagem do aplicativo (abre direto, sem tela de entrada)
+   06. Paginas: Cargos, Classificacoes, Projeto, Setores, Vagas, Funcoes, Empresas
+   07. Montagem do aplicativo (tela de entrada -> aplicativo)
+   08. Abertura: Portal KZ -> Privacidade e Termos -> tela de entrada
    ========================================================================== */
+
 
 
 
@@ -6633,16 +7732,71 @@ function mostrarCarregamento(tipo, sub = '', { logo, rodape = '', titulo, etapas
 /** Identificador do formato da base JSON deste aplicativo. */
 const FORMATO_BASE = 'ctc-organograma';
 
-/* Sem tela de entrada nem perfis (pedido do usuario): o app abre sempre em modo de edicao. */
+/**
+ * Senha do administrador (so vale nos testes sem o Portal KZ): guardado SOMENTE o
+ * resumo SHA-256 de "sal:senha". Com o Portal, os perfis vem do papel na obra.
+ */
+const ADMINISTRADOR = {
+  sal: 'ctc-admin',
+  hash: 'f2f245cf92a833af7871b94deaf025b0b361f7a3757789124153738c26132614',
+};
+
+const NOME_PERFIL = { controlador: 'Controlador', visualizador: 'Visualizador', administrador: 'Administrador' };
+
 const sessao = criarSessao();
 let baseDemonstrativa = false;   // true quando nenhum JSON foi importado
-let app = null;                  // aplicativo montado (para atualizar a pagina aberta)
+let app = null;                  // aplicativo aberto (para atualizar a pagina aberta)
+
+/** Visualizador so consulta: cartoes abrem a ficha e as opcoes de layout nao gravam. */
+const perfilPodeEditar = () => sessao.obter().perfil !== 'visualizador';
 
 /**
- * Versoes de "Salvar na nuvem": Firebase (quando configurado pelo administrador)
- * ou o proprio navegador (provisorio).
+ * ACESSO PELO PORTAL KZ (fluxo de abertura do Grupo CSD).
+ * Todo controle pede o login e a senha do Portal KZ:
+ *   https://kzplanejamentoecustos-boop.github.io/PortalKZ/#inicio
+ * O acesso de cada pessoa (Leitor / Editor / Admin) e liberado NO PORTAL, por obra e por controle;
+ * o controle so usa o que o Portal definiu. A obra vem do link (?obra=wsf3) ou da ultima usada.
+ *   controle: codigo do controle cadastrado na obra, no Portal (obras/{obra} -> controles.{codigo})
+ *   link:     trecho do endereco publicado do controle (acha o codigo quando a obra usa outro)
+ *   exigir:   false SO para testes locais sem login (o padrao e sempre true)
+ * A configuracao web do Firebase nao e segredo: a protecao real sao as regras do Firestore.
  */
-const armazenamento = criarArmazenamentoNuvem({
+const PORTAL_KZ = {
+  exigir: true,
+  nome: 'Organograma',
+  controle: 'organograma',
+  link: 'organograma',
+  firebase: {
+    apiKey: 'AIzaSyCk1hdv3h8A2gDOcaZDRuRtceDiG2bvXOc',
+    authDomain: 'kz-planejamento-e-custos.firebaseapp.com',
+    projectId: 'kz-planejamento-e-custos',
+    storageBucket: 'kz-planejamento-e-custos.firebasestorage.app',
+    messagingSenderId: '755715307647',
+    appId: '1:755715307647:web:6573d0437b23b880bae74a',
+  },
+};
+
+/** Textos proprios deste controle no Aviso de Privacidade e nos Termos de Uso (o resto vem do modelo). */
+const PRIVACIDADE = {
+  finalidade: 'Exclusivamente para montar e manter o organograma da obra: cargos, funções, subordinação, classificação, setores, vagas e empresas.',
+  dadosPessoais: [
+    'Colaboradores da obra: nome, cargo ou função, empresa e atividades atribuídas.',
+  ],
+  natureza: 'O organograma é uma informação de gestão da obra. Ele não substitui os registros de recursos humanos, os contratos e os documentos oficiais.',
+};
+
+/** Etapas mostradas no carregamento da base: descrevem o que ESTE controle faz. */
+const ETAPAS_CARREGAMENTO_APP = {
+  json: ['Lendo o arquivo do organograma', 'Conferindo a estrutura dos dados', 'Carregando cargos e subordinações', 'Aplicando as cores das classificações', 'Montando o desenho do organograma'],
+  nuvem: ['Baixando da nuvem da obra', 'Conferindo a estrutura dos dados', 'Carregando cargos e subordinações', 'Aplicando as cores das classificações', 'Montando o desenho do organograma'],
+};
+
+/**
+ * Onde ficam as versoes de "Salvar na nuvem":
+ * - com o Portal KZ: na nuvem da obra (obras/{obra}/{controle}), trocado no login (secao 08);
+ * - sem o Portal (so testes): Firebase configurado pelo administrador ou o proprio navegador.
+ */
+let armazenamento = criarArmazenamentoNuvem({
   chave: 'ctc-organograma',
   colecao: 'ctc_organograma_versoes',
   alternativo: criarArmazenamentoNavegador({
@@ -6654,7 +7808,6 @@ const armazenamento = criarArmazenamentoNuvem({
 /** Logo, titulo e subtitulo do cabecalho; gravados na base em "identidade". */
 const IDENTIDADE_PADRAO = { logo: null, titulo: 'Organograma', subtitulo: '' };
 let identidade = { ...IDENTIDADE_PADRAO };
-
 
 /* =============================================================================
    01. DADOS
@@ -7641,7 +8794,7 @@ function paginaOrganograma() {
 let atualizarPaginaOrganograma = null;
 
 function abrirOpcoesLayout(aoMudar) {
-  const editavel = true;
+  const editavel = perfilPodeEditar();
   const mudar = (fn) => (v) => { fn(v); if (editavel) alterou(); aoMudar(); };
   criarModal({
     titulo: 'Opções de layout', destruirAoFechar: true,
@@ -7655,7 +8808,7 @@ function abrirOpcoesLayout(aoMudar) {
 }
 
 function abrirCartao(n) {
-  const somenteLeitura = false;
+  const somenteLeitura = !perfilPodeEditar();
   if (!somenteLeitura) { abrirModalCargo(n); return; }
   const sup = allParents(n).map((id) => nomeSetor(nodes.find((x) => x.id === id))).join(' · ') || '— (topo)';
   criarModal({
@@ -8656,17 +9809,19 @@ function paginaEmpresas() {
   ];
 }
 
+
 /* =============================================================================
-   07. MONTAGEM DO APLICATIVO (abre direto, sem tela de entrada)
+   07. MONTAGEM DO APLICATIVO (tela de entrada -> aplicativo)
    ========================================================================== */
 
 const MARCA = { logo: 'CTC', titulo: 'Organograma' };
-const CHAVE_COPIA_LOCAL = 'ctc-organograma:copia-local';
-let versaoNuvem = null;   // { id, nome } da versao aberta da nuvem (para "Salvar na versão aberta")
 
-/** Guarda a base atual no navegador (cópia de trabalho; reabre sozinha na próxima vez). */
+/* Copia de trabalho no navegador, separada por obra: reabre na tela de entrada da proxima vez. */
+let copiaLocalUsada = false;
+const chaveCopiaLocal = () => `ctc-organograma:copia-local:${(acessoPortal && acessoPortal.obra) || 'sem-obra'}`;
+
 const guardarCopiaLocal = debounce(() => {
-  try { localStorage.setItem(CHAVE_COPIA_LOCAL, JSON.stringify({ ...obterBaseParaSalvar(), salvoEm: new Date().toISOString() })); } catch (erro) { /* navegador sem espaço ou sem armazenamento */ }
+  try { localStorage.setItem(chaveCopiaLocal(), JSON.stringify({ ...obterBaseParaSalvar(), salvoEm: new Date().toISOString() })); } catch (erro) { /* navegador sem espaço ou sem armazenamento */ }
 }, 600);
 
 function alterou() {
@@ -8675,137 +9830,63 @@ function alterou() {
 }
 
 function lerCopiaLocal() {
-  try { const b = JSON.parse(localStorage.getItem(CHAVE_COPIA_LOCAL) || 'null'); return b && b.dados ? b : null; } catch (erro) { return null; }
+  try {
+    const b = JSON.parse(localStorage.getItem(chaveCopiaLocal()) || 'null');
+    return b && b.formato === FORMATO_BASE && b.dados ? b : null;
+  } catch (erro) { return null; }
 }
 
-/** Coloca uma base em uso (sem tela de entrada: sempre com edição). */
-async function usarBase(base, nomeArquivo) {
-  baseDemonstrativa = !nomeArquivo;
-  identidade = { ...IDENTIDADE_PADRAO, ...(base.identidade || {}) };
-  sessao.iniciar({ perfil: 'administrador', usuario: null, base, nomeArquivo });
-  carregarDados(base);
-  // base com a configuração do Firebase: passa a usar essa nuvem
-  const cfg = base.nuvem && base.nuvem.firebase;
-  if (cfg && cfg.projectId && !armazenamento.usandoFirebase()) {
-    try { await armazenamento.configurar(cfg, { testar: false }); } catch (erro) { /* segue no navegador */ }
-  }
-  if (app) {
-    app.cabecalho.definirTitulo(identidade.titulo);
-    app.cabecalho.definirSubtitulo(identidade.subtitulo || '');
-    app.cabecalho.definirLogo(identidade.logo || MARCA.logo);
-    app.navegar('organograma');
-  }
+/** Atualiza cabecalho e desenho depois de trocar os dados com o aplicativo aberto. */
+function atualizarAplicativoAberto() {
+  if (!app) return;
+  app.cabecalho.definirTitulo(identidade.titulo);
+  app.cabecalho.definirSubtitulo(identidade.subtitulo || '');
+  app.cabecalho.definirLogo(identidade.logo || MARCA.logo);
+  app.navegar('organograma');
 }
 
-/** Le um JSON escolhido: base deste app ou JSON do organograma anterior. */
-async function abrirArquivo(arquivo) {
+/**
+ * Abre, com o aplicativo aberto, um JSON deste aplicativo ou do organograma anterior
+ * (formato "nodes", convertido na hora). A tela de entrada so aceita o formato atual.
+ */
+async function abrirArquivoOrganograma(arquivo) {
   const d = await lerArquivoJSON(arquivo);
   if (sessao.obter().alteracoes && !(await confirmar({ titulo: 'Abrir outro organograma?', mensagem: 'Há alterações que ainda não foram salvas na nuvem ou exportadas. Elas serão substituídas.', textoConfirmar: 'Abrir mesmo assim', perigo: true }))) return;
   if (d && d.formato === FORMATO_BASE && d.dados) {
-    await usarBase(d, arquivo.name);
+    identidade = { ...IDENTIDADE_PADRAO, ...(d.identidade || {}) };
+    carregarDados(d);
   } else if (d && Array.isArray(d.nodes)) {
-    await usarBase(criarBaseNova(), arquivo.name);
     converterFormatoAnterior(d);
-    if (app) {
-      app.cabecalho.definirTitulo(identidade.titulo);
-      app.cabecalho.definirSubtitulo(identidade.subtitulo || '');
-      if (identidade.logo) app.cabecalho.definirLogo(identidade.logo);
-      app.navegar('organograma');
-    }
-    alterou();
   } else {
     throw new Error('O arquivo não é um organograma (nem do formato atual, nem do anterior).');
   }
-  versaoNuvem = null;
-  if (coresAtualizadasAoAbrir) { alterou(); toast.info('Cores atualizadas', `${coresAtualizadasAoAbrir} cartão(ões) passaram para a cor da sua classificação.`); }
-  guardarCopiaLocal();
-  toast.sucesso('Organograma aberto', `${nodes.length} cargos de "${arquivo.name}".`);
+  baseDemonstrativa = false;
+  atualizarAplicativoAberto();
+  alterou();
+  if (coresAtualizadasAoAbrir) toast.info('Cores atualizadas', `${coresAtualizadasAoAbrir} cartão(ões) passaram para a cor da sua classificação.`);
+  toast.sucesso('Organograma aberto', `${nodes.length} cargos de "${arquivo.name}". Salve na nuvem para gravar.`);
 }
 
-async function salvarNaNuvem(substituir) {
-  const base = { ...obterBaseParaSalvar(), salvoEm: new Date().toISOString() };
-  if (substituir && versaoNuvem) {
-    await armazenamento.substituir(versaoNuvem.id, { base, autor: 'Organograma' });
-  } else {
-    const nome = await solicitarValor({ titulo: 'Salvar na nuvem', rotulo: 'Nome da versão', obrigatorio: true, valor: projeto.rev ? `Organograma ${projeto.rev}` : 'Organograma' });
-    if (nome == null) return;
-    const r = await armazenamento.salvar({ nome, base, autor: 'Organograma' });
-    versaoNuvem = { id: r.id, nome };
-  }
-  sessao.limparAlteracoes(versaoNuvem ? `Nuvem: ${versaoNuvem.nome}` : undefined);
-  toast.sucesso('Salvo na nuvem', `${versaoNuvem ? versaoNuvem.nome : ''} — ${armazenamento.descricao}`);
-}
-
-/** Aba "Abrir e salvar" do Controlador (no lugar da tela de entrada). */
-function abaAbrirSalvar() {
+/** Aba extra do Controlador: abrir o JSON do organograma anterior (ou deste app) sem sair. */
+function abaOrganogramaAnterior() {
   const entrada = h('input', {
     type: 'file', accept: '.json,application/json', hidden: true,
     onChange: async (e) => {
       const arquivo = e.target.files && e.target.files[0];
       e.target.value = '';
       if (!arquivo) return;
-      try { await abrirArquivo(arquivo); } catch (erro) { toast.erro('Não foi possível abrir', erro.message); }
+      try { await abrirArquivoOrganograma(arquivo); } catch (erro) { toast.erro('Não foi possível abrir', erro.message); }
     },
   });
-  const botaoSalvar = criarBotao({ texto: 'Salvar na nuvem (nova versão)', icone: 'salvar', variante: 'primary' });
-  botaoSalvar.addEventListener('click', () => comCarregamento(botaoSalvar, async () => {
-    try { await salvarNaNuvem(false); } catch (erro) { toast.erro('Não foi possível salvar', erro.message); }
-  }));
-  const botaoSubstituir = criarBotao({ texto: 'Salvar na versão aberta', icone: 'sinc', variante: 'outline' });
-  botaoSubstituir.addEventListener('click', () => comCarregamento(botaoSubstituir, async () => {
-    if (!versaoNuvem) { toast.aviso('Nenhuma versão da nuvem aberta', 'Use "Salvar na nuvem (nova versão)" ou abra uma versão salva.'); return; }
-    try { await salvarNaNuvem(true); } catch (erro) { toast.erro('Não foi possível salvar', erro.message); }
-  }));
-  const campoConfig = criarCampo({ nome: 'firebase', rotulo: 'Configuração do Firebase (firebaseConfig)', tipo: 'textarea', placeholder: 'Cole aqui o bloco firebaseConfig do console do Firebase', larguraTotal: true });
-  const situacao = h('p', { class: 'ctc-text-sm ctc-text-muted' });
-  const atualizarSituacao = () => { situacao.textContent = `Versões ficam ${armazenamento.descricao}.`; };
-  atualizarSituacao();
-  const botaoConectar = criarBotao({ texto: 'Conectar ao Firebase', icone: 'globo', variante: 'outline' });
-  botaoConectar.addEventListener('click', () => comCarregamento(botaoConectar, async () => {
-    const campo = campoConfig.querySelector ? campoConfig.querySelector('textarea') : null;
-    try {
-      const cfg = interpretarConfigFirebase(campo ? campo.value : '');
-      await armazenamento.configurar(cfg);
-      atualizarSituacao();
-      toast.sucesso('Firebase conectado', 'As versões passam a ficar na nuvem.');
-    } catch (erro) { toast.erro('Não foi possível conectar', erro.message); }
-  }));
   return h('div', { class: 'ctc-stack' },
     criarPainel({
-      titulo: 'Abrir', icone: 'upload',
+      titulo: 'Abrir organograma anterior', icone: 'upload',
       conteudo: h('div', { class: 'ctc-stack' },
-        h('p', { class: 'ctc-text-sm ctc-text-muted' }, 'Arquivo JSON deste aplicativo ou do organograma anterior (é convertido na hora).'),
+        h('p', { class: 'ctc-text-sm ctc-text-muted' }, 'Arquivo JSON do organograma anterior (é convertido na hora) ou deste aplicativo. Os cargos abertos substituem os atuais.'),
         h('div', { class: 'ctc-cluster' },
-          criarBotao({ texto: 'Abrir arquivo JSON', icone: 'upload', variante: 'primary', onClick: () => entrada.click() }),
-          criarBotao({
-            texto: 'Abrir versão salva (nuvem)', icone: 'historico', variante: 'outline',
-            onClick: () => abrirListaVersoes({
-              armazenamento, titulo: 'Versões salvas', textoAcao: 'Abrir',
-              onEscolher: async (versao) => {
-                try {
-                  const r = await armazenamento.abrir(versao.id);
-                  await usarBase(r.base, `Nuvem: ${r.nome}`);
-                  versaoNuvem = { id: r.id, nome: r.nome };
-                  if (coresAtualizadasAoAbrir) { alterou(); toast.info('Cores atualizadas', `${coresAtualizadasAoAbrir} cartão(ões) passaram para a cor da sua classificação.`); }
-                  guardarCopiaLocal();
-                  toast.sucesso('Versão aberta', r.nome);
-                  return true;
-                } catch (erro) { toast.erro('Não foi possível abrir', erro.message); return false; }
-              },
-            }),
-          })),
+          criarBotao({ texto: 'Abrir arquivo JSON', icone: 'upload', variante: 'primary', apenasEdicao: true, onClick: () => entrada.click() })),
+        criarAlerta({ tipo: 'info', mensagem: 'Depois de abrir, use Ferramentas > Salvar na nuvem para gravar na nuvem da obra.' }),
         entrada),
-    }).elemento,
-    criarPainel({
-      titulo: 'Salvar na nuvem', icone: 'salvar',
-      conteudo: h('div', { class: 'ctc-stack' },
-        situacao,
-        h('div', { class: 'ctc-cluster' }, botaoSalvar, botaoSubstituir),
-        criarAlerta({ tipo: 'info', mensagem: 'Sem senha: quem tiver este arquivo e a configuração do Firebase consegue abrir e salvar versões.' })),
-    }).elemento,
-    criarPainel({
-      titulo: 'Banco de dados na nuvem (Firebase)', icone: 'configuracao',
-      conteudo: h('div', { class: 'ctc-stack' }, campoConfig, h('div', { class: 'ctc-cluster' }, botaoConectar)),
     }).elemento);
 }
 
@@ -8815,56 +9896,97 @@ function abrirAjuda() {
     destruirAoFechar: true,
     conteudo: [
       h('p', {}, 'Organograma da obra no padrão CTC: desenho por setor, cadastro de cargos com subordinação múltipla e contagem pela cor do cartão.'),
-      criarAlerta({ tipo: 'info', titulo: 'Abrir e salvar', mensagem: 'Use o botão Controlador > Abrir e salvar: abrir arquivo JSON, abrir ou salvar versões na nuvem. Exportar JSON fica em Ferramentas.' }),
-      criarAlerta({ tipo: 'warning', titulo: 'Cópia de trabalho', mensagem: 'O app guarda uma cópia neste navegador e reabre nela. Para outras pessoas verem, salve na nuvem ou exporte o JSON.' }),
+      criarAlerta({ tipo: 'info', titulo: 'Perfis de acesso', mensagem: 'Liberados pelo gestor da obra no Portal KZ. Visualizador consulta; Controlador e Administrador editam e salvam na nuvem da obra.' }),
+      criarAlerta({ tipo: 'warning', titulo: 'Como salvar', mensagem: 'O app guarda uma cópia de trabalho neste navegador. Para outras pessoas verem, use Controlador > Ferramentas > Salvar na nuvem.' }),
       baseDemonstrativa ? criarAlerta({ tipo: 'info', mensagem: AVISO_FICTICIO }) : null,
     ],
     acoes: [{ texto: 'Fechar', variante: 'primary' }],
   }).abrir();
 }
 
-const criarBaseNova = () => ({ ...criarBaseVazia(FORMATO_BASE), dados: { cargos: [], config: { globalDir: 'V', nodeDir: {}, compact: true }, projeto: {}, classificacoes: [...CLASSIFICACOES_PADRAO] } });
+/** Tutorial (passo a passo) da tela de entrada: so explica, nao altera nada. */
+function abrirTutorial() {
+  const passos = [
+    ['Entrar', 'Entre com o e-mail e a senha do Portal KZ e aceite o Aviso de Privacidade e os Termos de Uso.'],
+    ['Importar', 'Clique em Importar e escolha Versão na nuvem (versões salvas da obra) ou Arquivo JSON. Sem importar, abre o organograma de demonstração.'],
+    ['Acessar como', 'Escolha o perfil liberado para você no Portal (Visualizador, Controlador ou Administrador) e clique em Entrar.'],
+    ['Editar', 'Use Novo cargo ou clique num cartão para editar. Começar do zero abre um organograma em branco como Controlador.'],
+    ['Salvar', 'Para todos verem, use Controlador > Ferramentas > Salvar na nuvem. O PDF sai em Gerar PDF.'],
+  ];
+  criarModal({
+    titulo: 'Tutorial (passo a passo)',
+    destruirAoFechar: true,
+    conteudo: h('ol', { class: 'ctc-stack' }, passos.map(([t, txt]) => h('li', {}, h('strong', {}, `${t}: `), txt))),
+    acoes: [{ texto: 'Fechar', variante: 'primary' }],
+  }).abrir();
+}
 
-function iniciarAplicativo() {
-  const copia = lerCopiaLocal();
-  const base = copia || criarBaseDemonstrativa();
-  baseDemonstrativa = !copia;
+function abrirAplicativo({ perfil, usuario, base, nomeArquivo }) {
+  aplicativoAberto = true;
+  baseDemonstrativa = !nomeArquivo && !copiaLocalUsada;
   identidade = { ...IDENTIDADE_PADRAO, ...(base.identidade || {}) };
-  sessao.iniciar({ perfil: 'administrador', usuario: null, base, nomeArquivo: copia ? 'Cópia de trabalho deste navegador' : null });
+  sessao.iniciar({ perfil, usuario, base, nomeArquivo });
   carregarDados(base);
-  const cfg = base.nuvem && base.nuvem.firebase;
-  if (cfg && cfg.projectId && !armazenamento.usandoFirebase()) armazenamento.configurar(cfg, { testar: false }).catch(() => {});
-  protegerSaida(sessao);
+  /* o subtitulo mostra apenas o texto definido em "Editar cabecalho" */
+  const subtituloCabecalho = () => identidade.subtitulo || '';
+  const desligarProtecao = protegerSaida(sessao);
+
+  /* Volta a tela inicial SEM retirar a base: ela so sai pelo link "Remover base carregada". */
+  const sair = () => {
+    desligarProtecao();
+    const estado = sessao.obter();
+    if (!estado.alteracoes) {
+      telaEntrada.definirBase({ ...obterBaseParaSalvar(), salvoEm: estado.ultimoSalvamento || estado.base.salvoEm || null }, estado.nomeArquivo);
+    }
+    app.destruir();
+    app = null;
+    aplicativoAberto = false;
+    telaEntrada.mostrar();
+  };
+
+  /* "Sair/Trocar" do menu: com alteracoes nao salvas, pergunta antes */
+  const sairDoMenu = async () => {
+    if (sessao.obter().alteracoes && !(await confirmar({
+      titulo: 'Sair sem salvar?',
+      mensagem: 'Há alterações que ainda não foram salvas. Se sair agora, elas serão perdidas.',
+      textoConfirmar: 'Sair sem salvar',
+      perigo: true,
+    }))) return;
+    sair();
+  };
 
   const botaoControlador = criarBotaoSessao({
     sessao,
     texto: 'Controlador',
     onClick: () => abrirPainelControlador({
       sessao,
-      titulo: 'Controlador',
+      titulo: `Controlador — ${usuario ? usuario.nome : NOME_PERFIL[perfil]}`,
       prefixoArquivo: FORMATO_BASE,
       obterBaseParaSalvar,
+      armazenamento,
+      administrador: ADMINISTRADOR,
+      portal: acessoPortal,
       onEditarCabecalho: () => abrirEditorCabecalho({
         identidade,
         onSalvar: (nova) => {
           identidade = { ...identidade, ...nova };
           app.cabecalho.definirTitulo(identidade.titulo);
-          app.cabecalho.definirSubtitulo(identidade.subtitulo || '');
+          app.cabecalho.definirSubtitulo(subtituloCabecalho());
           app.cabecalho.definirLogo(identidade.logo || MARCA.logo);
           alterou();
           toast.sucesso('Cabeçalho atualizado', 'Salve na nuvem ou exporte o JSON para gravar.');
         },
       }),
-      onSair: () => window.location.reload(),
-      abasExtras: [{ id: 'abrir-salvar', texto: 'Abrir e salvar', conteudo: abaAbrirSalvar() }],
+      onSair: sair,
+      abasExtras: perfil === 'visualizador' ? [] : [{ id: 'organograma-anterior', texto: 'Organograma anterior', conteudo: abaOrganogramaAnterior() }],
     }),
   });
 
   app = montarAplicativo({
-    marca: { logo: identidade.logo || MARCA.logo, titulo: identidade.titulo, subtitulo: baseDemonstrativa ? 'Dados fictícios' : 'Cópia de trabalho' },
+    marca: { logo: identidade.logo || MARCA.logo, titulo: identidade.titulo, subtitulo: baseDemonstrativa ? 'Dados fictícios' : 'Base carregada' },
     cabecalho: {
       titulo: identidade.titulo,
-      subtitulo: identidade.subtitulo || '',
+      subtitulo: subtituloCabecalho(),
       acoes: [
         { texto: 'Ajuda', icone: 'info', variante: 'outline', onClick: abrirAjuda },
         botaoControlador,
@@ -8896,7 +10018,7 @@ function iniciarAplicativo() {
           ],
         },
       ],
-      rodape: 'Organograma — CTC App Standard v1.8 (sem tela de entrada)',
+      rodape: 'Organograma — CTC App Standard v1.11',
     },
     paginas: {
       organograma: {
@@ -8917,7 +10039,7 @@ function iniciarAplicativo() {
       classificacoes: {
         titulo: 'Classificações',
         caminho: ['Cadastros'],
-        acoes: [{ texto: 'Nova classificação', icone: 'mais', variante: 'primary', onClick: () => abrirModalClassificacao() }],
+        acoes: [{ texto: 'Nova classificação', icone: 'mais', variante: 'primary', apenasEdicao: true, onClick: () => abrirModalClassificacao() }],
         render: paginaClassificacoes,
       },
       projeto: { titulo: 'Dados do projeto', caminho: ['Cadastros'], render: paginaProjeto },
@@ -8927,12 +10049,21 @@ function iniciarAplicativo() {
       empresas: { titulo: 'Empresas', caminho: ['Organização'], render: paginaEmpresas },
     },
     paginaInicial: 'organograma',
-    somenteLeitura: false,
+    somenteLeitura: perfil === 'visualizador',
+    onSair: sairDoMenu,
   });
 
-  mostrarBoasVindas({ nome: '', perfil: '', visualizador: true, aplicativo: identidade.titulo, local: identidade.subtitulo, logo: identidade.logo });
+  /* boas-vindas (some sozinha em 5 s ou com qualquer clique/tecla) */
+  mostrarBoasVindas({
+    nome: usuario ? usuario.nome : (acessoPortal ? acessoPortal.nome : ''),
+    perfil: NOME_PERFIL[perfil] || perfil,
+    visualizador: perfil === 'visualizador',
+    aplicativo: identidade.titulo,
+    local: identidade.subtitulo || projeto.obra || (acessoPortal ? acessoPortal.obra : ''),
+    logo: identidade.logo,
+  });
 
-  if (coresAtualizadasAoAbrir && !baseDemonstrativa) {
+  if (coresAtualizadasAoAbrir && !baseDemonstrativa && perfil !== 'visualizador') {
     alterou();
     toast.info('Cores atualizadas', `${coresAtualizadasAoAbrir} cartão(ões) passaram para a cor da sua classificação.`);
   }
@@ -8941,7 +10072,162 @@ function iniciarAplicativo() {
   window.ctcAppBase = { app, sessao };
 }
 
-iniciarAplicativo();
+
+/* =============================================================================
+   08. ABERTURA: PORTAL KZ -> PRIVACIDADE E TERMOS -> TELA DE ENTRADA
+   Fluxo de abertura do Grupo CSD (padrao v1.9.0). Nao remova nem mude a ordem.
+   Depois da tela de entrada: carregamento (etapas acima) e boas-vindas (secao 07).
+   ========================================================================== */
+
+let telaEntrada = null;
+let acessoPortal = null;      // { nome, email, papel: 'leitor'|'editor'|'admin', obra }
+let aplicativoAberto = false;
+let telaPortal = null;        // tela do Portal na frente (login, escolha da obra, aviso)
+
+function trocarTelaPortal(nova) {
+  if (telaPortal) telaPortal.remover();
+  telaPortal = nova;
+}
+
+async function sairDoPortal() {
+  try { await sair(); } catch (erro) { toast.erro('Não foi possível sair', erro.message); }
+}
+
+function mostrarAviso(aviso, mensagem, acoes = []) {
+  trocarTelaPortal(criarTelaAviso({
+    logo: MARCA.logo, titulo: MARCA.titulo, aviso, mensagem, acoes,
+    onSair: PORTAL_KZ.exigir ? sairDoPortal : () => window.location.reload(),
+  }));
+}
+
+/** Base da tela de entrada sem importacao: copia de trabalho da obra ou a demonstracao ficticia. */
+function baseInicialDaEntrada() {
+  const copia = lerCopiaLocal();
+  copiaLocalUsada = Boolean(copia);
+  return copia || criarBaseDemonstrativa();
+}
+
+/** 3. Tela de entrada: perfis liberados pelo papel no Portal, sem senha local. */
+function mostrarEntrada() {
+  trocarTelaPortal(null);
+  if (!telaEntrada) {
+    telaEntrada = criarTelaEntrada({
+      logo: MARCA.logo,
+      titulo: MARCA.titulo,
+      subtitulo: 'Escolha como deseja acessar este arquivo',
+      formato: FORMATO_BASE,
+      prefixoArquivo: FORMATO_BASE,
+      administrador: ADMINISTRADOR,
+      baseInicial: baseInicialDaEntrada(),
+      armazenamento,
+      /* base em branco do botao "Iniciar controle": mesma estrutura, sem nenhum registro */
+      criarBaseNova: () => ({ ...criarBaseVazia(FORMATO_BASE), dados: { cargos: [], config: { globalDir: 'V', nodeDir: {}, compact: true }, projeto: {}, classificacoes: [...CLASSIFICACOES_PADRAO] } }),
+      textoBaseInicial: copiaLocalUsada
+        ? 'Nenhuma base importada: será usada a cópia de trabalho guardada neste navegador.'
+        : 'Nenhuma base importada: será usado um organograma de demonstração com dados fictícios.',
+      rodape: 'Organograma v2.0 — acesso pelo login do Portal KZ; a proteção real fica nas regras da nuvem.',
+      portal: acessoPortal,
+      onSairPortal: PORTAL_KZ.exigir ? sairDoPortal : undefined,
+      privacidade: PRIVACIDADE,
+      etapasCarregamento: ETAPAS_CARREGAMENTO_APP,
+      onAjuda: abrirAjuda,
+      onTutorial: abrirTutorial,
+      onEntrar: entrarComAceite,
+    });
+  } else {
+    telaEntrada.definirPortal(acessoPortal);
+  }
+  telaEntrada.mostrar();
+}
+
+/** 2. Aviso de Privacidade e Termos de Uso: aparece ao clicar em Entrar (uma vez por abertura do controle). */
+function entrarComAceite(entrada) {
+  exigirAceitePrivacidade({
+    ...PRIVACIDADE,
+    onCancelar: () => { if (telaEntrada) telaEntrada.mostrar(); toast.aviso('Aceite necessário', 'Para entrar é preciso ler e aceitar o Aviso de Privacidade e os Termos de Uso.'); },
+  }, () => abrirAplicativo(entrada));
+}
+
+/** Codigo do controle na obra: o cadastrado no Portal cujo link contem PORTAL_KZ.link. */
+async function acessoNoControle(obra) {
+  let acesso = await papelNaObra(obra, PORTAL_KZ.controle);
+  if (!acesso.obra) return { ...acesso, controle: PORTAL_KZ.controle };
+  const controles = acesso.obra.controles || {};
+  const id = Object.keys(controles).find((k) => String((controles[k] || {}).url || '').toLowerCase().includes(PORTAL_KZ.link)) || PORTAL_KZ.controle;
+  if (id !== PORTAL_KZ.controle) acesso = await papelNaObra(obra, id);
+  return { ...acesso, controle: id };
+}
+
+/** 1. Confere no Portal a obra e o papel de quem entrou. Devolve o acesso ou null (com a tela de aviso). */
+async function conferirAcessoPortal(usuario) {
+  let obra = obraDaUrl();
+  if (!obra) {
+    const obras = await obrasComAcesso(PORTAL_KZ.controle);
+    if (!obras.length) {
+      mostrarAviso('Sem acesso', `Seu login (${usuario.email}) não tem acesso ao ${PORTAL_KZ.nome} em nenhuma obra. Peça ao gestor da obra para liberar no Portal KZ.`);
+      return null;
+    }
+    if (obras.length === 1) obra = obras[0].id;
+    else {
+      obra = await new Promise((resolver) => {
+        trocarTelaPortal(criarTelaEscolhaObra({
+          logo: MARCA.logo, titulo: MARCA.titulo, obras,
+          onEscolher: (o) => resolver(o.id),
+          onSair: () => { resolver(null); sairDoPortal(); },
+        }));
+      });
+      if (!obra) return null;
+    }
+  }
+  const acesso = await acessoNoControle(obra);
+  if (!acesso.obra) {
+    mostrarAviso('Obra não encontrada', `A obra "${obra}" não existe no Portal KZ. Confira o link recebido.`);
+    return null;
+  }
+  if (!acesso.papel) {
+    mostrarAviso('Sem acesso', `Seu login (${usuario.email}) não tem acesso ao ${PORTAL_KZ.nome} na obra ${acesso.obra.sigla || obra}. Peça ao gestor da obra para liberar no Portal KZ.`);
+    return null;
+  }
+  try { localStorage.setItem('kz-portal-obra', obra); } catch (erro) { /* sem armazenamento local */ }
+  armazenamento = criarArmazenamentoObra({ obra, controle: acesso.controle });
+  return { nome: acesso.nome, email: usuario.email, papel: acesso.papel, obra: acesso.obra.sigla || obra };
+}
+
+/* Inicio: Portal KZ -> tela de entrada -> (Entrar) Privacidade e Termos -> aplicativo */
+function iniciar() {
+  if (!PORTAL_KZ.exigir) { mostrarEntrada(); return; }
+  iniciarFirebase(PORTAL_KZ.firebase);
+  observarLogin(async (usuario) => {
+    if (aplicativoAberto) return;   // saiu em outra aba: o aplicativo aberto continua ate Sair/Trocar
+    if (!usuario) {
+      acessoPortal = null;
+      if (telaEntrada) { telaEntrada.remover(); telaEntrada = null; }
+      const telaLogin = criarTelaLogin({
+        logo: MARCA.logo,
+        titulo: MARCA.titulo,
+        subtitulo: 'Entre com o e-mail e a senha do Portal KZ',
+        rodape: 'O acesso a este controle é liberado pelo gestor da obra no Portal KZ.',
+        permitirCriarConta: false,
+      });
+      trocarTelaPortal(telaLogin);
+      telaLogin.mostrar();
+      return;
+    }
+    try {
+      const acesso = await conferirAcessoPortal(usuario);
+      if (!acesso) return;
+      acessoPortal = acesso;
+      mostrarEntrada();
+    } catch (erro) {
+      mostrarAviso('Não foi possível conferir o acesso', erro.message,
+        [criarBotao({ texto: 'Tentar de novo', icone: 'sinc', variante: 'primary', bloco: true, onClick: () => window.location.reload() })]);
+    }
+  }).catch((erro) => {
+    mostrarAviso('Não foi possível conectar ao Portal KZ', erro.message,
+      [criarBotao({ texto: 'Tentar de novo', icone: 'sinc', variante: 'primary', bloco: true, onClick: () => window.location.reload() })]);
+  });
+}
+iniciar();
 
 })();
 </script>
