@@ -2301,6 +2301,77 @@ img { max-width: 100%; display: block; }
 .ctc-entrada__links .ctc-entrada__links-ico svg { vertical-align: -2px; margin-right: 4px; }
 .ctc-landing__card > .ctc-landing__footer { margin-top: 4px; }
 
+/* =============================================================================
+   ORGANOGRAMA 2.1.0 — AJUSTES PROPRIOS PARA CELULAR E TABLET (fora do padrao)
+   Telas ate 1024px: cabecalho numa linha, desenho primeiro, "Visao" em lista acima
+   do desenho, um botao so sobre o desenho. Telas ate 640px: tabelas viram fichas.
+   No computador nada muda (apenas Ctrl + roda do mouse amplia o desenho).
+   ========================================================================== */
+.org-pagina { display: flex; flex-direction: column; gap: var(--ctc-sp-4); }
+.org-so-celular { display: none; }
+.org-desenho { touch-action: pan-x pan-y; }
+.org-flutuantes .ctc-fbtn:first-child { display: none; }
+
+@media (max-width: 1024px) {
+  /* cabecalho numa linha so: botao de menu (so o icone), logo e titulo */
+  .ctc-app--menu-botao { --ctc-header-h: 56px; }
+  .ctc-app--menu-botao .ctc-header { gap: var(--ctc-sp-3); padding: 0 var(--ctc-sp-3); }
+  .ctc-app--menu-botao .ctc-header__brand-stack { flex-direction: row-reverse; align-items: center; width: auto; gap: var(--ctc-sp-2); }
+  .ctc-app--menu-botao .ctc-header__brand-stack .ctc-header__logo { width: auto; min-width: 36px; height: 36px; padding: 0 4px; font-size: 18px; }
+  .ctc-app--menu-botao .ctc-header__brand-stack .ctc-btn { width: 36px; height: 36px; padding: 0; justify-content: center; }
+  .ctc-app--menu-botao .ctc-header__menu-toggle svg { width: 18px; height: 18px; }
+  .ctc-app--menu-botao .ctc-header__menu-toggle > span:not(.ctc-btn__count) {
+    position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
+  }
+  .ctc-app--menu-botao .ctc-header__title { font-size: 16px; }
+  .ctc-app--menu-botao .ctc-header__subtitle,
+  .ctc-app--menu-botao .ctc-header__pagina { display: none; }
+
+  /* pagina Organograma: desenho primeiro */
+  .org-so-celular { display: flex; }
+  .org-so-computador { display: none; }
+  .org-pagina > .org-visao-celular { order: 1; }
+  .org-pagina > .org-painel-desenho { order: 2; }
+  .org-pagina > .org-classificacao { order: 3; }
+  .org-pagina > .org-indicadores { order: 4; }
+  .org-pagina > .ctc-alert { order: 5; }
+
+  /* um botao so ("Mais opcoes") no canto de baixo; abre os outros acima dele */
+  .org-desenho.ctc-table-wrap--full { max-height: max(300px, calc(100svh - 320px)); }
+  .org-flutuantes { top: auto; bottom: 12px; right: 12px; flex-direction: column-reverse; gap: 8px; }
+  .org-flutuantes .ctc-fbtn { width: 40px; height: 40px; }
+  .org-flutuantes .ctc-fbtn svg { width: 20px; height: 20px; }
+  .org-flutuantes .ctc-fbtn:first-child { display: grid; }
+  .org-flutuantes .ctc-fbtn:not(:first-child) { display: none; }
+  .org-flutuantes .ctc-fbtn[aria-expanded="true"] ~ .ctc-fbtn { display: grid; }
+}
+
+@media (max-width: 640px) {
+  /* tabelas viram fichas: uma por linha, com o nome da coluna antes de cada dado */
+  .ctc-main .ctc-table-wrap:not(.org-desenho) { max-height: none; overflow: visible; background: transparent; }
+  .ctc-main .ctc-table-wrap:not(.org-desenho) .ctc-table { display: block; width: 100%; min-width: 0; }
+  .ctc-main .ctc-table-wrap:not(.org-desenho) .ctc-table thead { display: none; }
+  .ctc-main .ctc-table-wrap:not(.org-desenho) .ctc-table tbody,
+  .ctc-main .ctc-table-wrap:not(.org-desenho) .ctc-table tfoot { display: grid; gap: var(--ctc-sp-2); }
+  .ctc-main .ctc-table-wrap:not(.org-desenho) .ctc-table tfoot { margin-top: var(--ctc-sp-2); }
+  .ctc-main .ctc-table-wrap:not(.org-desenho) .ctc-table tr {
+    display: grid; grid-template-columns: minmax(0, 1fr); padding: 10px 12px;
+    background: var(--ctc-color-surface); border: 1px solid var(--ctc-color-border); border-radius: var(--ctc-radius-lg);
+  }
+  .ctc-main .ctc-table-wrap:not(.org-desenho) .ctc-table td {
+    display: flex; align-items: baseline; gap: var(--ctc-sp-2); padding: 2px 0; border: 0;
+    white-space: normal; text-align: left; position: static; background: transparent !important; min-width: 0;
+  }
+  .ctc-main .ctc-table-wrap:not(.org-desenho) .ctc-table td::before {
+    content: attr(data-rotulo); flex: 0 0 7.5em; text-align: left; font-size: var(--ctc-fs-xs); color: var(--ctc-color-text-muted);
+  }
+  .ctc-main .ctc-table-wrap:not(.org-desenho) .ctc-table td[data-rotulo=""]::before,
+  .ctc-main .ctc-table-wrap:not(.org-desenho) .ctc-table td[colspan]::before { display: none; }
+  .ctc-main .ctc-table-wrap:not(.org-desenho) .ctc-table tbody td:first-child { font-weight: var(--ctc-fw-bold); font-size: var(--ctc-fs-md, 15px); }
+  .ctc-main .ctc-table-wrap:not(.org-desenho) .ctc-table tbody td:first-child::before { display: none; }
+  .ctc-main .ctc-table-wrap:not(.org-desenho) .ctc-row-actions { visibility: visible; }
+}
+
 </style>
 </head>
 <body>
@@ -7695,8 +7766,11 @@ function abrirPainelSessao({ perfil, descricao = '', abasExtras = [], onSair, on
 /* ===== app.js ===== */
 /* =============================================================================
    CTC App Base — app.js
-   Versao: 1.7.0 (modelo) — Organograma 2.0.0
+   Versao: 1.7.0 (modelo) — Organograma 2.1.0
    Organograma de obra / consorcio no padrao CTC App Standard v1.10.0.
+   2.1.0 (04/12/2026): celular e tablet: cabecalho numa linha, desenho primeiro, "Visao" em lista
+          acima do desenho, um botao so sobre o desenho, pinca e arrastar no desenho
+          (Ctrl + roda no computador) e tabelas em fichas (ate 640px). Janela Gerar PDF nova.
    2.0.0 (04/12/2026): fluxo de abertura do Grupo CSD: login do Portal KZ ->
           Privacidade e Termos de Uso -> tela de entrada (perfis pelo papel no Portal)
           -> carregamento com as etapas do organograma -> boas-vindas. Nuvem da obra.
@@ -8751,9 +8825,9 @@ function paginaOrganograma() {
   if (!nodes.length) {
     return [criarAlerta({ tipo: 'info', titulo: 'Organograma vazio', mensagem: 'Use "Novo cargo" para cadastrar o cargo do topo, ou importe o JSON do organograma anterior em Controlador > Organograma anterior.' })];
   }
-  const areaIndicadores = h('div', { class: 'ctc-stack' });
-  const areaClassificacao = h('div', { class: 'ctc-stack' });
-  const areaDesenho = h('div', { class: 'ctc-table-wrap ctc-table-wrap--full' });
+  const areaIndicadores = h('div', { class: 'ctc-stack org-indicadores' });
+  const areaClassificacao = h('div', { class: 'ctc-stack org-classificacao' });
+  const areaDesenho = h('div', { class: 'ctc-table-wrap ctc-table-wrap--full org-desenho' });
   const molduraDesenho = h('div', { class: 'ctc-com-flutuantes' }, areaDesenho);
   let desenhoAtual = null;
 
@@ -8800,40 +8874,118 @@ function paginaOrganograma() {
   function atualizarTudo() { atualizarIndicadores(); atualizarDesenho(); }
   atualizarPaginaOrganograma = atualizarTudo;
 
-  const chips = criarChips({
-    opcoes: opcoesVisao(),
-    valor: viewMode,
-    onMudar: (v) => { viewMode = v; atualizarTudo(); },
-  });
+  // "Visão": botões abaixo do desenho no computador; lista de escolha acima dele no celular
+  const mudarVisao = (v) => { viewMode = v; chips.definirValor(v); seletorVisao.value = v; atualizarTudo(); };
+  const chips = criarChips({ opcoes: opcoesVisao(), valor: viewMode, onMudar: mudarVisao });
+  const seletorVisao = criarSelectSimples({ opcoes: opcoesVisao(), valor: viewMode, todos: null, rotulo: 'Visão', onMudar: mudarVisao });
+  const visaoCelular = h('label', { class: 'ctc-field org-visao-celular org-so-celular' },
+    h('span', { class: 'ctc-field__label' }, 'Visão'), seletorVisao);
+
   const zoomSeg = criarSegmentado({
     opcoes: [{ valor: 'ajustar', texto: 'Ajustar' }, { valor: '100', texto: '100%' }, { valor: '150', texto: '150%' }],
     valor: zoom,
     onMudar: (v) => { zoom = v; if (desenhoAtual) aplicarZoom(desenhoAtual.svg, desenhoAtual.largura); },
   });
 
-  criarBotoesFlutuantes({
+  // no celular só o primeiro botão ("Mais opções") aparece; ao tocar, mostra os outros dois
+  const flutuantes = criarBotoesFlutuantes({
     sobre: molduraDesenho,
     botoes: [
-      { icone: 'alvo', titulo: 'Ajustar à tela', onClick: () => { zoom = 'ajustar'; zoomSeg.definirValor('ajustar'); aplicarZoom(desenhoAtual.svg, desenhoAtual.largura); } },
-      { icone: 'camadas', titulo: 'Opções de layout', onClick: () => abrirOpcoesLayout(atualizarTudo) },
+      { icone: 'configuracao', titulo: 'Mais opções', alternavel: true },
+      { icone: 'alvo', titulo: 'Ajustar à tela', onClick: () => { flutuantes.definirAberto(0, false); zoom = 'ajustar'; zoomSeg.definirValor('ajustar'); aplicarZoom(desenhoAtual.svg, desenhoAtual.largura); } },
+      { icone: 'camadas', titulo: 'Opções de layout', onClick: () => { flutuantes.definirAberto(0, false); abrirOpcoesLayout(atualizarTudo); } },
     ],
   });
+  flutuantes.elemento.classList.add('org-flutuantes');
+
+  ativarPinca(areaDesenho, () => desenhoAtual, () => zoomSeg.definirValor(zoom));
 
   atualizarTudo();
 
-  return [
+  return [h('div', { class: 'org-pagina' },
     alertaFicticio(),
     areaClassificacao,
-    criarPainel({
+    visaoCelular,
+    h('div', { class: 'org-painel-desenho' }, criarPainel({
       titulo: 'Organograma', icone: 'composicao', semEspaco: true,
       tag: viewMode === 'geral' ? 'até o grau 2' : null,
       acoes: [zoomSeg.elemento],
       conteudo: molduraDesenho,
-    }).elemento,
-    criarPainel({ titulo: 'Visão', icone: 'filtro', conteudo: chips.elemento }).elemento,
+    }).elemento),
+    h('div', { class: 'org-so-computador' }, criarPainel({ titulo: 'Visão', icone: 'filtro', conteudo: chips.elemento }).elemento),
     areaIndicadores,
-  ];
+  )];
 }
+
+/**
+ * Pinça e arrastar no desenho, como num mapa: dois dedos ampliam ou reduzem só o desenho
+ * (o ponto entre os dedos fica parado); um dedo arrasta (rolagem normal da caixa).
+ * No computador, Ctrl + roda do mouse (ou a pinça do touchpad) faz o mesmo.
+ */
+function ativarPinca(caixa, obterDesenho, aoMudar) {
+  const MIN = 15, MAX = 300;   // limites do zoom, em %
+  let inicio = null;
+  const larguraAtual = (d) => Number(d.svg.getAttribute('width')) || d.largura;
+  function ampliar(d, larguraBase, fator, px, py, sx, sy) {
+    const nova = Math.max(d.largura * MIN / 100, Math.min(d.largura * MAX / 100, larguraBase * fator));
+    const k = nova / larguraBase;
+    d.svg.setAttribute('width', String(Math.round(nova)));
+    zoom = String(Math.round(nova / d.largura * 100));
+    caixa.scrollLeft = sx * k - px;
+    caixa.scrollTop = sy * k - py;
+  }
+  const meio = (t) => {
+    const r = caixa.getBoundingClientRect();
+    return { x: (t[0].clientX + t[1].clientX) / 2 - r.left, y: (t[0].clientY + t[1].clientY) / 2 - r.top };
+  };
+  const distancia = (t) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY) || 1;
+  caixa.addEventListener('touchstart', (e) => {
+    const d = obterDesenho();
+    if (!d || e.touches.length !== 2) return;
+    const m = meio(e.touches);
+    inicio = { dist: distancia(e.touches), largura: larguraAtual(d), sx: caixa.scrollLeft + m.x, sy: caixa.scrollTop + m.y };
+  }, { passive: true });
+  caixa.addEventListener('touchmove', (e) => {
+    const d = obterDesenho();
+    if (!inicio || !d || e.touches.length !== 2) return;
+    e.preventDefault();
+    const m = meio(e.touches);
+    ampliar(d, inicio.largura, distancia(e.touches) / inicio.dist, m.x, m.y, inicio.sx, inicio.sy);
+  }, { passive: false });
+  const fim = (e) => { if (inicio && e.touches.length < 2) { inicio = null; aoMudar(); } };
+  caixa.addEventListener('touchend', fim);
+  caixa.addEventListener('touchcancel', fim);
+  caixa.addEventListener('wheel', (e) => {
+    const d = obterDesenho();
+    if (!e.ctrlKey || !d) return;
+    e.preventDefault();
+    const r = caixa.getBoundingClientRect();
+    const px = e.clientX - r.left, py = e.clientY - r.top;
+    ampliar(d, larguraAtual(d), Math.exp(-e.deltaY * 0.01), px, py, caixa.scrollLeft + px, caixa.scrollTop + py);
+    aoMudar();
+  }, { passive: false });
+}
+
+/**
+ * Fichas no celular: cada célula das tabelas recebe o nome da sua coluna (data-rotulo),
+ * que o CSS mostra antes do dado quando a tabela vira fichas (telas até 640px).
+ */
+(function rotularTabelas() {
+  let agendado = false;
+  function rotular() {
+    agendado = false;
+    document.querySelectorAll('.ctc-main .ctc-table').forEach((tabela) => {
+      const cab = tabela.tHead && tabela.tHead.rows[0];
+      if (!cab) return;
+      const nomes = [...cab.cells].map((c) => c.textContent.trim());
+      tabela.querySelectorAll('tbody td:not([data-rotulo]), tfoot td:not([data-rotulo])').forEach((td) => {
+        td.setAttribute('data-rotulo', nomes[td.cellIndex] || '');
+      });
+    });
+  }
+  new MutationObserver(() => { if (!agendado) { agendado = true; requestAnimationFrame(rotular); } })
+    .observe(document.body, { childList: true, subtree: true });
+}());
 let atualizarPaginaOrganograma = null;
 
 function abrirOpcoesLayout(aoMudar) {
@@ -10269,7 +10421,7 @@ function mostrarEntrada() {
       textoBaseInicial: copiaLocalUsada
         ? 'Nenhuma base importada: será usada a cópia de trabalho guardada neste navegador.'
         : 'Nenhuma base importada: será usado um organograma de demonstração com dados fictícios.',
-      rodape: 'Organograma v2.0 — acesso pelo login do Portal KZ; a proteção real fica nas regras da nuvem.',
+      rodape: 'Organograma v2.1 — acesso pelo login do Portal KZ; a proteção real fica nas regras da nuvem.',
       portal: acessoPortal,
       onSairPortal: PORTAL_KZ.exigir ? sairDoPortal : undefined,
       privacidade: PRIVACIDADE,
