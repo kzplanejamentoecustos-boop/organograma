@@ -8000,7 +8000,7 @@ function converterFormatoAnterior(d) {
    02. REGRAS DO ORGANOGRAMA
    ========================================================================== */
 
-const NW = 130, NH = 46;
+const NW = 130, NH = 58;   // tamanho unico de todos os cartoes
 const VG_H = 4;
 const VG_V_ROOT = 68, VG_V_G1G2 = 56, VG_V_G2G3 = 32, VG_V_DEEP = 20;
 const HG_H = 20;
@@ -8407,6 +8407,8 @@ const COR_LINHA = '#888888', ESPESSURA_LINHA = 1.5;
 const FONTE = 'Arial, Helvetica, sans-serif';
 const ctxMedida = document.createElement('canvas').getContext('2d');
 let alturas = {};
+/** O que aparece no cartao. Tela: nomes sim, atividades nao. O PDF pode mudar (Gerar PDF). */
+let opcoesCartao = { nomes: true, atividades: false };
 
 function quebrarTexto(texto, fonte, largura) {
   ctxMedida.font = fonte;
@@ -8420,22 +8422,62 @@ function quebrarTexto(texto, fonte, largura) {
   return linhas;
 }
 
-/** Linhas de texto do cartao (cargo, nome e atividades); a empresa nao aparece no cartao. */
+/** Corta o texto com reticencias para caber na largura. */
+function cortarTexto(texto, fonte, largura) {
+  ctxMedida.font = fonte;
+  let t = String(texto || '');
+  if (ctxMedida.measureText(t).width <= largura) return t;
+  while (t.length > 1 && ctxMedida.measureText(`${t}…`).width > largura) t = t.slice(0, -1);
+  return `${t.trimEnd()}…`;
+}
+
+/**
+ * Ate `maxLinhas` linhas do texto na maior fonte (da lista) que couber;
+ * se nem a menor couber, a ultima linha termina com reticencias.
+ */
+function ajustarTexto(texto, estilo, tamanhos, largura, maxLinhas) {
+  for (const tam of tamanhos) {
+    const linhas = quebrarTexto(texto, `${estilo} ${tam}px ${FONTE}`, largura);
+    if (linhas.length <= maxLinhas) return { linhas, tam };
+  }
+  const tam = tamanhos[tamanhos.length - 1], fonte = `${estilo} ${tam}px ${FONTE}`;
+  const linhas = quebrarTexto(texto, fonte, largura);
+  const corte = linhas.slice(0, maxLinhas);
+  corte[maxLinhas - 1] = cortarTexto(linhas.slice(maxLinhas - 1).join(' '), fonte, largura);
+  return { linhas: corte, tam };
+}
+
+/**
+ * Linhas de texto do cartao: cargo (ate 2 linhas) e nome (1 linha). Todos os cartoes tem o
+ * mesmo tamanho (NW x NH): textos longos usam fonte menor e, no limite, reticencias.
+ * Atividades so no PDF, quando pedidas (os cartoes crescem todos juntos). A empresa nao aparece.
+ */
 function linhasDoCartao(n) {
   const out = [];
-  quebrarTexto(n.role, `bold 11px ${FONTE}`, NW - 16).forEach((t) => out.push({ t, peso: 'bold', tam: 11, alt: 13, tipo: 'cargo' }));
-  if (n.name) quebrarTexto(n.name, `italic 9.5px ${FONTE}`, NW - 16).forEach((t) => out.push({ t, italico: true, tam: 9.5, alt: 12, tipo: 'nome' }));
-  (n.atividades || []).forEach((a) => {
-    quebrarTexto(a, `8.5px ${FONTE}`, NW - 28).forEach((t, i) => out.push({ t: (i ? '  ' : '• ') + t, tam: 8.5, alt: 11, tipo: 'atividade' }));
-  });
+  const cargo = ajustarTexto(n.role, 'bold', [11, 10, 9], NW - 14, 2);
+  cargo.linhas.forEach((t) => out.push({ t, peso: 'bold', tam: cargo.tam, alt: cargo.tam + 2, tipo: 'cargo' }));
+  if (opcoesCartao.nomes && n.name) {
+    const nome = ajustarTexto(n.name, 'italic', [9.5, 8.5], NW - 14, 1);
+    out.push({ t: nome.linhas[0], italico: true, tam: nome.tam, alt: nome.tam + 2.5, tipo: 'nome' });
+  }
+  if (opcoesCartao.atividades) {
+    (n.atividades || []).forEach((a) => {
+      quebrarTexto(a, `8.5px ${FONTE}`, NW - 28).forEach((t, i) => out.push({ t: (i ? '  ' : '• ') + t, tam: 8.5, alt: 11, tipo: 'atividade' }));
+    });
+  }
   return out;
 }
+/** Tamanho unico: todos os cartoes do desenho com a mesma altura (a maior que o conteudo pedir). */
 function medirCartoes(lista) {
+  let alt = NH;
+  if (opcoesCartao.atividades) {
+    lista.forEach((n) => {
+      const ls = linhasDoCartao(n);
+      if (ls.some((l) => l.tipo === 'atividade')) alt = Math.max(alt, Math.ceil(ls.reduce((t, l) => t + l.alt, 0) + 16 + 9));
+    });
+  }
   alturas = {};
-  lista.forEach((n) => {
-    const total = linhasDoCartao(n).reduce((s, l) => s + l.alt, 0) + 16 + ((n.atividades || []).length ? 9 : 0);
-    alturas[n.id] = Math.max(NH, Math.ceil(total));
-  });
+  lista.forEach((n) => { alturas[n.id] = alt; });
 }
 function H(n) {
   const id = typeof n === 'string' ? n : n && n.id;
@@ -8634,7 +8676,8 @@ function criarDesenho({ onCartao } = {}) {
     if (n.lx === undefined) return;
     const alt = H(n), cor = normHex(n.color) || '#e0e0e0', txt = corDoTexto(n);
     const g = svgEl('g', { 'data-id': n.id, cursor: 'pointer', tabindex: 0, role: 'button', 'aria-label': nomeSetor(n) });
-    g.append(svgEl('title', {}, [document.createTextNode(nomeSetor(n) + (n.classificacao ? ` (${n.classificacao})` : ''))]));
+    g.append(svgEl('title', {}, [document.createTextNode(nomeSetor(n) + (n.classificacao ? ` (${n.classificacao})` : '')
+      + ((n.atividades || []).length ? `\nAtividades: ${n.atividades.join('; ')}` : ''))]));
     g.append(svgEl('rect', { x: n.lx, y: n.py, width: NW, height: alt, rx: Math.min(18, alt / 2), fill: cor, stroke: escurecer(cor, 0.25), 'stroke-width': 1.5 }));
     const linhas = linhasDoCartao(n);
     const principais = linhas.filter((l) => l.tipo !== 'atividade'), ativ = linhas.filter((l) => l.tipo === 'atividade');
@@ -9219,12 +9262,25 @@ function paginaProjeto() {
    ========================================================================== */
 
 /** Posicoes do desenho de uma visao (sem montar o SVG). */
-function dadosDoDesenho(modo) {
+/**
+ * Tira os cartoes das classificacoes desligadas; quem tem subordinado que continua
+ * fica, para nao quebrar a hierarquia.
+ */
+function filtrarClassificacoes(lista, fora) {
+  if (!fora || !fora.size) return lista;
+  const lm = colorLabelMap();
+  const ligado = (n) => !fora.has(lm[normHex(n.color) || '#e0e0e0'] || 'Sem classificação');
+  const ids = new Set(lista.map((n) => n.id));
+  const porId = Object.fromEntries(lista.map((n) => [n.id, n]));
+  return lista.filter((n) => ligado(n) || [...subtreeIds(n.id)].some((id) => id !== n.id && ids.has(id) && ligado(porId[id])));
+}
+
+function dadosDoDesenho(modo, fora = null) {
   const antes = viewMode;
   viewMode = modo;
   const todos = nodes;
   todos.forEach((n) => { CAMPOS_TELA.forEach((k) => { if (k !== '_hid') delete n[k]; }); });
-  const vis = visibleNodes();
+  const vis = filtrarClassificacoes(visibleNodes(), fora);
   medirCartoes(vis);
   nodes = vis;
   let sv = '', largura = 400, altura = 200;
@@ -9241,7 +9297,7 @@ function dadosDoDesenho(modo) {
   const cartoes = vis.filter((n) => n.lx !== undefined).map((n) => ({
     n, x: n.lx, y: n.py, w: NW, h: H(n), cor: normHex(n.color) || '#e0e0e0', txt: corDoTexto(n), linhas: linhasDoCartao(n), hid: n._hid || 0,
   }));
-  const lista = escopo(modo);
+  const lista = filtrarClassificacoes(escopo(modo), fora);
   viewMode = antes;
   return { largura, altura, linhas, cartoes, lista };
 }
@@ -9359,11 +9415,11 @@ function logoParaJPEG(src) {
 const PAPEL = { A4: [841.89, 595.28], A3: [1190.55, 841.89] };   // paisagem, em pontos
 
 /** Desenha uma folha. */
-function desenharFolha(doc, folha, d, { papel, orientacao, logos, numero, total }) {
-  const MARG = 24, CAB = 62, RODAPE = 16, IND = 30;
+function desenharFolha(doc, folha, d, { papel, orientacao, logos, numero, total, titulo = 'Organograma', emissao = '', legenda = true }) {
+  const MARG = 24, CAB = 62, RODAPE = 16, IND = legenda ? 20 : 4, SELO = emissao ? 22 : 0;
   const [L, A] = PAPEL[papel];
   // escolhe a orientacao que deixa o desenho maior
-  const escala = (pw, ph) => Math.min(2, (pw - 2 * MARG) / d.largura, (ph - 2 * MARG - CAB - IND - RODAPE - 12) / (d.altura + 14));
+  const escala = (pw, ph) => Math.min(2, (pw - 2 * MARG) / d.largura, (ph - 2 * MARG - CAB - SELO - IND - RODAPE - 12) / (d.altura + 14));
   const opcoes = orientacao === 'retrato' ? [[A, L]] : orientacao === 'paisagem' ? [[L, A]] : [[L, A], [A, L]];
   const [pw, ph] = opcoes.sort((a, b) => escala(b[0], b[1]) - escala(a[0], a[1]))[0];
   const p = doc.pagina(pw, ph);
@@ -9383,7 +9439,8 @@ function desenharFolha(doc, folha, d, { papel, orientacao, logos, numero, total 
   if (!logos.cliente && projeto.clName) g.texto(projeto.clName, MARG + colLogo / 2, MARG + 26, { tam: 8, peso: 'bold', alinhar: 'centro', larguraMax: colLogo - 8 });
   if (!logos.empresa && projeto.coName) g.texto(projeto.coName, MARG + larg - colLogo / 2, MARG + 26, { tam: 8, peso: 'bold', alinhar: 'centro', larguraMax: colLogo - 8 });
   g.texto(projeto.obra || identidade.titulo || 'Organograma', pw / 2, MARG + 20, { tam: 12, peso: 'bold', alinhar: 'centro', larguraMax: larg - 2 * colLogo - 16 });
-  g.texto(folha.titulo, pw / 2, MARG + 34, { tam: 9, cor: '#1e3a5f', alinhar: 'centro', larguraMax: larg - 2 * colLogo - 16 });
+  const linha1 = projeto.obra || identidade.titulo || 'Organograma';
+  g.texto(titulo && titulo !== linha1 ? `${titulo} — ${folha.titulo}` : folha.titulo, pw / 2, MARG + 34, { tam: 9, cor: '#1e3a5f', alinhar: 'centro', larguraMax: larg - 2 * colLogo - 16 });
   const campos = [
     projeto.contrato ? `Contrato: ${projeto.contrato}` : null,
     `Data: ${new Date().toLocaleDateString('pt-BR')}`,
@@ -9392,9 +9449,16 @@ function desenharFolha(doc, folha, d, { papel, orientacao, logos, numero, total 
   ].filter(Boolean).join('     ');
   g.texto(campos, pw / 2, MARG + CAB - 6, { tam: 7.5, cor: '#333333', alinhar: 'centro' });
 
+  // selo de emissao (Preliminar, Para aprovacao...) logo abaixo do cabecalho, a direita
+  if (emissao) {
+    const t = emissao.toUpperCase(), w = t.length * 6.2 + 18;
+    g.retangulo(pw - MARG - w, MARG + CAB + 5, w, 16, { r: 3, contorno: '#b91c1c', espessura: 1 });
+    g.texto(t, pw - MARG - w / 2, MARG + CAB + 16, { tam: 8, peso: 'bold', cor: '#b91c1c', alinhar: 'centro' });
+  }
+
   // organograma
   const s = escala(pw, ph);
-  const areaTopo = MARG + CAB + 8, areaAlt = ph - areaTopo - MARG - IND - RODAPE;
+  const areaTopo = MARG + CAB + 8 + SELO, areaAlt = ph - areaTopo - MARG - IND - RODAPE;
   const ox = (pw - d.largura * s) / 2, oy = areaTopo + 14 * s + Math.max(0, (areaAlt - (d.altura + 14) * s) / 2);
   const X = (x) => ox + x * s, Yd = (y) => oy + y * s;
   d.linhas.forEach(([x1, y1, x2, y2]) => g.linha(X(x1), Yd(y1), X(x2), Yd(y2), COR_LINHA, Math.max(0.4, ESPESSURA_LINHA * s)));
@@ -9420,46 +9484,71 @@ function desenharFolha(doc, folha, d, { papel, orientacao, logos, numero, total 
 
   // indicadores e legenda pela cor
   const st = estatisticas(d.lista);
-  const yInd = ph - MARG - RODAPE - IND + 12;
-  g.linha(MARG, yInd - 12, pw - MARG, yInd - 12, '#cccccc', 0.6);
+  // legenda discreta: letra pequena e cinza claro, para nao competir com o desenho
+  if (legenda) {
+  const yInd = ph - MARG - RODAPE - IND + 10;
+  g.linha(MARG, yInd - 9, pw - MARG, yInd - 9, '#e5e7eb', 0.4);
   let x = MARG;
   [`Cargos: ${st.total}`, `Ocupados: ${st.ocupados}`, `Vagas: ${st.vagos}`, `Terceiros: ${st.terceiros}`].forEach((t) => {
-    x += g.texto(t, x, yInd + 4, { tam: 8, peso: 'bold', cor: '#1e293b' }) + 16;
+    x += g.texto(t, x, yInd + 2, { tam: 6, cor: '#94a3b8' }) + 10;
   });
-  x += 8;
+  x += 6;
   colorSummary(d.lista).forEach((it) => {
-    g.retangulo(x, yInd - 4, 9, 9, { r: 2, preenchimento: it.hex, contorno: escurecer(it.hex, 0.3), espessura: 0.5 });
-    x += 13 + g.texto(`${it.label}: ${it.count}`, x + 13, yInd + 4, { tam: 7.5, cor: '#333333' }) + 12;
+    g.retangulo(x, yInd - 3, 6, 6, { r: 1.5, preenchimento: it.hex, contorno: escurecer(it.hex, 0.15), espessura: 0.3 });
+    x += 9 + g.texto(`${it.label}: ${it.count}`, x + 9, yInd + 2, { tam: 6, cor: '#94a3b8' }) + 9;
   });
+  }
 
   // rodape
   const yR = ph - MARG + 2;
   g.linha(MARG, yR - 10, pw - MARG, yR - 10, '#dddddd', 0.6);
-  g.texto(`${identidade.titulo || 'Organograma'}${projeto.rev ? ` · Rev. ${projeto.rev}` : ''}`, MARG, yR, { tam: 7, cor: '#888888' });
+  g.texto(`${titulo || identidade.titulo || 'Organograma'}${projeto.rev ? ` · Rev. ${projeto.rev}` : ''}`, MARG, yR, { tam: 7, cor: '#888888' });
   g.texto(`Folha ${numero} de ${total}`, pw - MARG, yR, { tam: 7, cor: '#888888', alinhar: 'dir' });
 }
 
-async function gerarPDF({ conteudo, setor, papel, orientacao }) {
+/**
+ * conteudo: 'caderno' (visao geral + setores escolhidos) | 'setores' (so os escolhidos)
+ * | 'atual' | 'geral' | 'todos' | 'setor' (com setor: id, usado na pagina Setores).
+ * Opcoes: titulo, emissao (selo), classificacoesFora (Set de classificacoes tiradas do desenho),
+ * nomes, atividades, legenda.
+ */
+async function gerarPDF({
+  conteudo, setor, setores = [], papel = 'A4', orientacao = 'auto', titulo = 'Organograma', emissao = '',
+  classificacoesFora = null, nomes = true, atividades = false, legenda = true,
+}) {
   const folhas = [];
-  const rotuloVisao = (m) => (m === 'all' ? 'Organograma completo' : m === 'geral' ? 'Visão geral' : (() => { const sc = nodes.find((n) => n.id === m); return `Setor: ${nomeCurtoSetor(sc)}${sc && sc.name ? ` — ${sc.name}` : ''}`; })());
+  const rotuloVisao = (m) => (m === 'all' ? 'Organograma completo' : m === 'geral' ? 'Visão geral' : `Setor: ${nomeCurtoSetor(nodes.find((n) => n.id === m))}`);
+  const porSetor = (ids) => getSectors().filter((sc) => ids.includes(sc.id)).forEach((sc) => folhas.push({ modo: sc.id, titulo: rotuloVisao(sc.id) }));
   if (conteudo === 'atual') folhas.push({ modo: viewMode, titulo: rotuloVisao(viewMode) });
   else if (conteudo === 'todos') folhas.push({ modo: 'all', titulo: rotuloVisao('all') });
   else if (conteudo === 'geral') folhas.push({ modo: 'geral', titulo: rotuloVisao('geral') });
-  else if (conteudo === 'setor' && setor) folhas.push({ modo: setor, titulo: rotuloVisao(setor) });
+  else if (conteudo === 'setor' && setor) porSetor([setor]);
+  else if (conteudo === 'setores') porSetor(setores);
   else if (conteudo === 'caderno') {
     folhas.push({ modo: 'geral', titulo: rotuloVisao('geral') });
-    getSectors().forEach((sc) => folhas.push({ modo: sc.id, titulo: rotuloVisao(sc.id) }));
+    porSetor(setores);
   }
+  if (!folhas.length) throw new Error('Escolha pelo menos um setor.');
+
   const doc = criarDocumentoPDF();
   const [cl, co] = await Promise.all([logoParaJPEG(projeto.clLogo), logoParaJPEG(projeto.coLogo)]);
   const logos = {
     cliente: cl ? { ...cl, nome: doc.imagem(cl.bytes, cl.w, cl.h) } : null,
     empresa: co ? { ...co, nome: doc.imagem(co.bytes, co.w, co.h) } : null,
   };
-  folhas.forEach((f, i) => desenharFolha(doc, f, dadosDoDesenho(f.modo), { papel, orientacao, logos, numero: i + 1, total: folhas.length }));
+  const opcoesTela = opcoesCartao;
+  opcoesCartao = { nomes, atividades };
+  try {
+    folhas.forEach((f, i) => desenharFolha(doc, f, dadosDoDesenho(f.modo, classificacoesFora), {
+      papel, orientacao, logos, numero: i + 1, total: folhas.length, titulo, emissao, legenda,
+    }));
+  } finally {
+    opcoesCartao = opcoesTela;
+  }
   const blob = doc.gerar();
   const hoje = new Date().toISOString().slice(0, 10);
-  const nome = `Organograma${projeto.rev ? `_${projeto.rev}` : ''}_${hoje}.pdf`.replace(/[^\w.\-]+/g, '_');
+  const base = String(titulo || 'Organograma').normalize('NFD').replace(/[̀-ͯ]/g, '');
+  const nome = `${base}${projeto.rev ? `_${projeto.rev}` : ''}_${hoje}.pdf`.replace(/[^\w.\-]+/g, '_');
   const url = URL.createObjectURL(blob);
   const link = h('a', { href: url, download: nome });
   document.body.append(link); link.click(); link.remove();
@@ -9468,43 +9557,98 @@ async function gerarPDF({ conteudo, setor, papel, orientacao }) {
   return { nome, folhas: folhas.length };
 }
 
+const EMISSOES = ['Preliminar', 'Para comentários', 'Para aprovação', 'Aprovado', 'Cancelado'];
+
 function abrirModalPDF() {
   const setores = getSectors();
+  const escolhidos = new Set(setores.map((sc) => sc.id));
+  const classificacoes = colorSummary(nodes);
+  const fora = new Set();
+  const conteudoCartao = { nomes: true, atividades: true, legenda: true };
+  const rotulo = (texto) => h('div', { class: 'ctc-field__label' }, texto);
+  const nota = (texto) => h('p', { class: 'ctc-text-xs ctc-text-muted' }, texto);
+
+  // 1. Documento
   const formulario = criarFormulario({
     colunas: 2, semBotoes: true,
-    valores: { conteudo: 'atual', setor: setores.some((s) => s.id === viewMode) ? viewMode : (setores[0] ? setores[0].id : ''), papel: 'A4', orientacao: 'auto' },
+    valores: { conteudo: 'caderno', titulo: identidade.titulo && identidade.titulo !== MARCA.titulo ? identidade.titulo : 'Organograma', emissao: '', papel: 'A4', orientacao: 'auto' },
     campos: [
       {
-        nome: 'conteudo', rotulo: 'Conteúdo', tipo: 'select', larguraTotal: true, obrigatorio: true,
+        nome: 'conteudo', rotulo: 'O que gerar', tipo: 'select', larguraTotal: true, obrigatorio: true,
         opcoes: [
+          { valor: 'caderno', texto: 'Caderno: visão geral + uma folha por setor escolhido' },
+          { valor: 'setores', texto: 'Só os setores escolhidos (uma folha por setor)' },
           { valor: 'atual', texto: 'Visão que está na tela' },
-          { valor: 'caderno', texto: 'Caderno: visão geral + uma folha por setor' },
           { valor: 'geral', texto: 'Só a visão geral' },
-          { valor: 'setor', texto: 'Só um setor' },
           { valor: 'todos', texto: 'Organograma completo numa folha' },
         ],
       },
-      { nome: 'setor', rotulo: 'Setor (se "Só um setor")', tipo: 'select', larguraTotal: true, opcoes: setores.map((s) => ({ valor: s.id, texto: nomeSetor(s) })) },
+      { nome: 'titulo', rotulo: 'Título do documento', obrigatorio: true },
+      { nome: 'emissao', rotulo: 'Emissão', tipo: 'select', opcoes: [{ valor: '', texto: '— sem marca —' }, ...EMISSOES] },
       { nome: 'papel', rotulo: 'Papel', tipo: 'select', opcoes: ['A4', 'A3'] },
       { nome: 'orientacao', rotulo: 'Orientação', tipo: 'select', opcoes: [{ valor: 'auto', texto: 'Automática (por folha)' }, { valor: 'paisagem', texto: 'Paisagem' }, { valor: 'retrato', texto: 'Retrato' }] },
     ],
     onEnviar: async (v) => {
       try {
-        const r = await gerarPDF(v);
+        const r = await gerarPDF({
+          ...v, setores: [...escolhidos], classificacoesFora: new Set(fora),
+          nomes: conteudoCartao.nomes, atividades: conteudoCartao.atividades, legenda: conteudoCartao.legenda,
+        });
         toast.sucesso('PDF gerado', `${r.nome} — ${r.folhas} folha(s)`);
         modal.fechar();
       } catch (erro) { toast.erro('Não foi possível gerar o PDF', erro.message); }
     },
   });
+
+  // 2. Setores e classificacoes
+  const linhasSetor = setores.map((sc) => criarLinhaInterruptor({
+    texto: nomeCurtoSetor(sc), contador: subtreeIds(sc.id).size, ligado: true,
+    onMudar: (on) => { if (on) escolhidos.add(sc.id); else escolhidos.delete(sc.id); },
+  }));
+  const marcarTodos = (on) => {
+    linhasSetor.forEach((l, i) => { l.definir(on); if (on) escolhidos.add(setores[i].id); else escolhidos.delete(setores[i].id); });
+  };
+  const colunaSetores = h('div', { class: 'ctc-stack' },
+    h('div', { class: 'ctc-cluster' },
+      rotulo('Setores do caderno'),
+      criarBotao({ texto: 'Todos', variante: 'outline', tamanho: 'sm', onClick: () => marcarTodos(true) }),
+      criarBotao({ texto: 'Nenhum', variante: 'outline', tamanho: 'sm', onClick: () => marcarTodos(false) })),
+    setores.length
+      ? h('div', {}, linhasSetor.map((l) => l.elemento))
+      : criarAlerta({ tipo: 'warning', mensagem: 'O organograma ainda não tem setores (cargos logo abaixo do topo).' }),
+    nota('Valem para "Caderno" e "Só os setores escolhidos".'));
+  const colunaClassificacoes = h('div', { class: 'ctc-stack' },
+    rotulo('Classificações no desenho'),
+    h('div', {}, classificacoes.map((c) => criarLinhaInterruptor({
+      texto: c.label, cor: c.hex, contador: c.count, ligado: true,
+      onMudar: (on) => { if (on) fora.delete(c.label); else fora.add(c.label); },
+    }).elemento)),
+    nota('Desligue para tirar esses cartões (ex.: vagas). Quem tem subordinado visível continua, para não quebrar a hierarquia.'));
+
+  // 3. Conteudo dos cartoes e da folha
+  const interruptorConteudo = (chave, texto) => criarLinhaInterruptor({
+    texto, ligado: conteudoCartao[chave], onMudar: (on) => { conteudoCartao[chave] = on; },
+  }).elemento;
+
   const modal = criarModal({
-    titulo: 'Gerar PDF do organograma', destruirAoFechar: true,
-    conteudo: [
-      criarAlerta({ tipo: 'info', mensagem: 'O cabeçalho usa os Dados do projeto (obra, revisão e logos). A data é a do dia.' }),
-      formulario.elemento,
-    ],
+    titulo: 'Gerar PDF do organograma', tamanho: 'lg', destruirAoFechar: true,
+    conteudo: h('div', { class: 'ctc-stack' },
+      criarPainel({ titulo: 'Documento', icone: 'documento', conteudo: formulario.elemento }).elemento,
+      criarPainel({
+        titulo: 'Setores e classificações', icone: 'filtro',
+        conteudo: h('div', { class: 'ctc-grid ctc-grid--2 ctc-grid--gap-lg' }, colunaSetores, colunaClassificacoes),
+      }).elemento,
+      criarPainel({
+        titulo: 'Conteúdo dos cartões e da folha', icone: 'configuracao',
+        conteudo: h('div', {},
+          interruptorConteudo('nomes', 'Mostrar nomes das pessoas (desligado: só os cargos)'),
+          interruptorConteudo('atividades', 'Mostrar atividades dos cargos'),
+          interruptorConteudo('legenda', 'Indicadores e legenda de cores no rodapé')),
+      }).elemento,
+      criarAlerta({ tipo: 'info', mensagem: 'Cabeçalho: obra, revisão e logos de Cadastros > Dados do projeto. A data é a do dia.' })),
     acoes: [
       { texto: 'Cancelar', variante: 'outline' },
-      { texto: 'Gerar PDF', variante: 'primary', fechar: false, onClick: () => formulario.enviar() },
+      { texto: 'Gerar PDF', variante: 'primary', fechar: false, onClick: () => { formulario.enviar(); return false; } },
     ],
   });
   modal.abrir();
