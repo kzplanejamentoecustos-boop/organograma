@@ -7766,8 +7766,10 @@ function abrirPainelSessao({ perfil, descricao = '', abasExtras = [], onSair, on
 /* ===== app.js ===== */
 /* =============================================================================
    CTC App Base — app.js
-   Versao: 1.7.0 (modelo) — Organograma 2.1.0
+   Versao: 1.7.0 (modelo) — Organograma 2.2.0
    Organograma de obra / consorcio no padrao CTC App Standard v1.10.0.
+   2.2.0 (09/12/2026): Cargos: Exportar Excel (.xlsx) e Exportar PDF da lista, com o que esta
+          filtrado na tela e o mesmo cabecalho das folhas do organograma.
    2.1.0 (04/12/2026): celular e tablet: cabecalho numa linha, desenho primeiro, "Visao" em lista
           acima do desenho, um botao so sobre o desenho, pinca e arrastar no desenho
           (Ctrl + roda no computador) e tabelas em fichas (ate 640px). Janela Gerar PDF nova.
@@ -9576,8 +9578,25 @@ function desenharFolha(doc, folha, d, { papel, orientacao, logos, numero, total,
   const [pw, ph] = opcoes.sort((a, b) => escala(b[0], b[1]) - escala(a[0], a[1]))[0];
   const p = doc.pagina(pw, ph);
   const g = pincel(p);
+  const linha1 = projeto.obra || identidade.titulo || 'Organograma';
+  cabecalhoFolha(g, pw, logos, titulo && titulo !== linha1 ? `${titulo} — ${folha.titulo}` : folha.titulo);
 
-  // cabecalho
+  // selo de emissao (Preliminar, Para aprovacao...) logo abaixo do cabecalho, a direita
+  if (emissao) {
+    const t = emissao.toUpperCase(), w = t.length * 6.2 + 18;
+    g.retangulo(pw - MARG - w, MARG + CAB + 5, w, 16, { r: 3, contorno: '#b91c1c', espessura: 1 });
+    g.texto(t, pw - MARG - w / 2, MARG + CAB + 16, { tam: 8, peso: 'bold', cor: '#b91c1c', alinhar: 'centro' });
+  }
+  desenharOrganogramaNaFolha(g, d, { pw, ph, MARG, CAB, RODAPE, IND, SELO, s: escala(pw, ph), legenda });
+  rodapeFolha(g, pw, ph, titulo, numero, total);
+}
+
+/** Margem e altura do cabecalho das folhas em PDF (organograma e listas). */
+const FOLHA_MARG = 24, FOLHA_CAB = 62;
+
+/** Cabecalho padrao das folhas em PDF: logos do cliente e da empresa, obra, titulo e dados do projeto. */
+function cabecalhoFolha(g, pw, logos, subtitulo) {
+  const MARG = FOLHA_MARG, CAB = FOLHA_CAB;
   const larg = pw - 2 * MARG, colLogo = larg * 0.18;
   g.retangulo(MARG, MARG, larg, CAB, { contorno: '#555555', espessura: 1 });
   g.linha(MARG + colLogo, MARG, MARG + colLogo, MARG + CAB - 18, '#555555', 1);
@@ -9591,8 +9610,7 @@ function desenharFolha(doc, folha, d, { papel, orientacao, logos, numero, total,
   if (!logos.cliente && projeto.clName) g.texto(projeto.clName, MARG + colLogo / 2, MARG + 26, { tam: 8, peso: 'bold', alinhar: 'centro', larguraMax: colLogo - 8 });
   if (!logos.empresa && projeto.coName) g.texto(projeto.coName, MARG + larg - colLogo / 2, MARG + 26, { tam: 8, peso: 'bold', alinhar: 'centro', larguraMax: colLogo - 8 });
   g.texto(projeto.obra || identidade.titulo || 'Organograma', pw / 2, MARG + 20, { tam: 12, peso: 'bold', alinhar: 'centro', larguraMax: larg - 2 * colLogo - 16 });
-  const linha1 = projeto.obra || identidade.titulo || 'Organograma';
-  g.texto(titulo && titulo !== linha1 ? `${titulo} — ${folha.titulo}` : folha.titulo, pw / 2, MARG + 34, { tam: 9, cor: '#1e3a5f', alinhar: 'centro', larguraMax: larg - 2 * colLogo - 16 });
+  g.texto(subtitulo, pw / 2, MARG + 34, { tam: 9, cor: '#1e3a5f', alinhar: 'centro', larguraMax: larg - 2 * colLogo - 16 });
   const campos = [
     projeto.contrato ? `Contrato: ${projeto.contrato}` : null,
     `Data: ${new Date().toLocaleDateString('pt-BR')}`,
@@ -9600,16 +9618,18 @@ function desenharFolha(doc, folha, d, { papel, orientacao, logos, numero, total,
     projeto.rev ? `Revisão: ${projeto.rev}` : null,
   ].filter(Boolean).join('     ');
   g.texto(campos, pw / 2, MARG + CAB - 6, { tam: 7.5, cor: '#333333', alinhar: 'centro' });
+}
 
-  // selo de emissao (Preliminar, Para aprovacao...) logo abaixo do cabecalho, a direita
-  if (emissao) {
-    const t = emissao.toUpperCase(), w = t.length * 6.2 + 18;
-    g.retangulo(pw - MARG - w, MARG + CAB + 5, w, 16, { r: 3, contorno: '#b91c1c', espessura: 1 });
-    g.texto(t, pw - MARG - w / 2, MARG + CAB + 16, { tam: 8, peso: 'bold', cor: '#b91c1c', alinhar: 'centro' });
-  }
+/** Rodape padrao das folhas em PDF: titulo e revisao a esquerda, "Folha N de T" a direita. */
+function rodapeFolha(g, pw, ph, titulo, numero, total) {
+  const yR = ph - FOLHA_MARG + 2;
+  g.linha(FOLHA_MARG, yR - 10, pw - FOLHA_MARG, yR - 10, '#dddddd', 0.6);
+  g.texto(`${titulo || identidade.titulo || 'Organograma'}${projeto.rev ? ` · Rev. ${projeto.rev}` : ''}`, FOLHA_MARG, yR, { tam: 7, cor: '#888888' });
+  g.texto(`Folha ${numero} de ${total}`, pw - FOLHA_MARG, yR, { tam: 7, cor: '#888888', alinhar: 'dir' });
+}
 
-  // organograma
-  const s = escala(pw, ph);
+/** Desenho do organograma (cartoes, linhas e legenda) na area livre da folha. */
+function desenharOrganogramaNaFolha(g, d, { pw, ph, MARG, CAB, RODAPE, IND, SELO, s, legenda }) {
   const areaTopo = MARG + CAB + 8 + SELO, areaAlt = ph - areaTopo - MARG - IND - RODAPE;
   const ox = (pw - d.largura * s) / 2, oy = areaTopo + 14 * s + Math.max(0, (areaAlt - (d.altura + 14) * s) / 2);
   const X = (x) => ox + x * s, Yd = (y) => oy + y * s;
@@ -9650,12 +9670,6 @@ function desenharFolha(doc, folha, d, { papel, orientacao, logos, numero, total,
     x += 9 + g.texto(`${it.label}: ${it.count}`, x + 9, yInd + 2, { tam: 6, cor: '#94a3b8' }) + 9;
   });
   }
-
-  // rodape
-  const yR = ph - MARG + 2;
-  g.linha(MARG, yR - 10, pw - MARG, yR - 10, '#dddddd', 0.6);
-  g.texto(`${titulo || identidade.titulo || 'Organograma'}${projeto.rev ? ` · Rev. ${projeto.rev}` : ''}`, MARG, yR, { tam: 7, cor: '#888888' });
-  g.texto(`Folha ${numero} de ${total}`, pw - MARG, yR, { tam: 7, cor: '#888888', alinhar: 'dir' });
 }
 
 /**
@@ -9707,6 +9721,234 @@ async function gerarPDF({
   setTimeout(() => URL.revokeObjectURL(url), 4000);
   if (atualizarPaginaOrganograma) atualizarPaginaOrganograma();
   return { nome, folhas: folhas.length };
+}
+
+/* =============================================================================
+   06c. EXPORTAR A LISTA DE CARGOS: EXCEL (.xlsx) E PDF
+   Os dois saem com o que esta na tela (pesquisa, filtros e ordem da tabela) e
+   com o mesmo cabecalho das folhas do organograma.
+   ========================================================================== */
+
+/** Nome de arquivo sem acentos: "Relacao_de_cargos_R01_2026-12-09.pdf". */
+function nomeDeArquivo(titulo, extensao) {
+  const hoje = new Date();
+  const data = `${hoje.getFullYear()}-${String(hoje.getMonth() + 1).padStart(2, '0')}-${String(hoje.getDate()).padStart(2, '0')}`;
+  const base = String(titulo).normalize('NFD').replace(/[̀-ͯ]/g, '');
+  return `${base}${projeto.rev ? `_${projeto.rev}` : ''}_${data}.${extensao}`.replace(/[^\w.\-]+/g, '_');
+}
+
+function baixarArquivo(blob, nome) {
+  const url = URL.createObjectURL(blob);
+  const link = h('a', { href: url, download: nome });
+  document.body.append(link); link.click(); link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 4000);
+}
+
+/** Colunas exportadas: titulo, valor da linha, peso da largura no PDF, largura no Excel, numero? */
+const COLUNAS_EXPORTACAO = [
+  { titulo: 'Cargo', valor: (r) => r.role || '', peso: 18, xls: 34 },
+  { titulo: 'Nome', valor: (r) => r.name || '— vago —', peso: 14, xls: 26 },
+  { titulo: 'Setor', valor: (r) => r.setor, peso: 12, xls: 22 },
+  { titulo: 'Subordinado a', valor: (r) => r.superior, peso: 20.5, xls: 42 },
+  { titulo: 'Outros sup.', valor: (r) => r.outros, peso: 7, xls: 11, numero: true },
+  { titulo: 'Grau', valor: (r) => r.grau, peso: 4, xls: 7, numero: true },
+  { titulo: 'Classificação', valor: (r) => r.classificacao || 'Sem classificação', peso: 10, xls: 18 },
+  { titulo: 'Pela cor', valor: (r) => r.pelaCor, peso: 10, xls: 18, cor: true },
+];
+const TITULO_LISTA = 'Relação de cargos';
+
+function linhasParaExportar() {
+  const filtradas = tabelaCargos ? tabelaCargos.obterFiltrados() : null;
+  return filtradas && filtradas.length ? filtradas : linhasTabela().sort((a, b) => a.grau - b.grau);
+}
+
+/** PDF da lista de cargos: A4 paisagem, cabecalho das folhas, linha de titulos repetida em cada folha. */
+async function exportarCargosPDF() {
+  const linhas = linhasParaExportar();
+  const doc = criarDocumentoPDF();
+  const [cl, co] = await Promise.all([logoParaJPEG(projeto.clLogo), logoParaJPEG(projeto.coLogo)]);
+  const logos = {
+    cliente: cl ? { ...cl, nome: doc.imagem(cl.bytes, cl.w, cl.h) } : null,
+    empresa: co ? { ...co, nome: doc.imagem(co.bytes, co.w, co.h) } : null,
+  };
+  const [pw, ph] = PAPEL.A4;
+  const M = FOLHA_MARG, larg = pw - 2 * M;
+  const ALT_CAB = 18, ALT_LINHA = 15, topo = M + FOLHA_CAB + 22, fundo = ph - M - 18;
+  const porFolha = Math.max(1, Math.floor((fundo - topo - ALT_CAB) / ALT_LINHA));
+  const total = Math.max(1, Math.ceil(linhas.length / porFolha));
+  const somaPesos = COLUNAS_EXPORTACAO.reduce((s, c) => s + c.peso, 0);
+  const largs = COLUNAS_EXPORTACAO.map((c) => larg * c.peso / somaPesos);
+  const filtrado = tabelaCargos && linhas.length < nodes.length;
+  for (let f = 0; f < total; f += 1) {
+    const g = pincel(doc.pagina(pw, ph));
+    cabecalhoFolha(g, pw, logos, TITULO_LISTA);
+    g.texto(`${linhas.length} cargo(s)${filtrado ? ` (filtrado de ${nodes.length})` : ''}`, M, topo - 6, { tam: 7.5, cor: '#64748b' });
+    // linha de titulos
+    g.retangulo(M, topo, larg, ALT_CAB, { preenchimento: '#1e3a5f' });
+    let x = M;
+    COLUNAS_EXPORTACAO.forEach((c, i) => {
+      if (c.numero) g.texto(c.titulo, x + largs[i] - 5, topo + 12, { tam: 7.5, peso: 'bold', cor: '#ffffff', alinhar: 'dir', larguraMax: largs[i] - 8 });
+      else g.texto(c.titulo, x + 5, topo + 12, { tam: 7.5, peso: 'bold', cor: '#ffffff', larguraMax: largs[i] - 8 });
+      x += largs[i];
+    });
+    // linhas de dados
+    linhas.slice(f * porFolha, (f + 1) * porFolha).forEach((r, k) => {
+      const y = topo + ALT_CAB + k * ALT_LINHA;
+      if (r.divergente) g.retangulo(M, y, larg, ALT_LINHA, { preenchimento: '#fef3c7' });
+      else if (k % 2) g.retangulo(M, y, larg, ALT_LINHA, { preenchimento: '#f8fafc' });
+      g.linha(M, y + ALT_LINHA, M + larg, y + ALT_LINHA, '#e2e8f0', 0.5);
+      let xc = M;
+      COLUNAS_EXPORTACAO.forEach((c, i) => {
+        const v = String(c.valor(r) ?? '');
+        if (c.numero) g.texto(v, xc + largs[i] - 5, y + 10.5, { tam: 7.5, cor: '#1f2937', alinhar: 'dir' });
+        else if (c.cor) {
+          const hex = normHex(r.color) || '#e0e0e0';
+          g.retangulo(xc + 5, y + 4, 7, 7, { r: 1.5, preenchimento: hex, contorno: escurecer(hex, 0.2), espessura: 0.4 });
+          g.texto(v, xc + 16, y + 10.5, { tam: 7.5, cor: '#1f2937', larguraMax: largs[i] - 20 });
+        } else g.texto(v, xc + 5, y + 10.5, { tam: 7.5, cor: '#1f2937', peso: i === 0 ? 'bold' : 'normal', larguraMax: largs[i] - 8 });
+        xc += largs[i];
+      });
+    });
+    g.retangulo(M, topo, larg, ALT_CAB + Math.min(porFolha, linhas.length - f * porFolha) * ALT_LINHA, { contorno: '#cbd5e1', espessura: 0.6 });
+    rodapeFolha(g, pw, ph, TITULO_LISTA, f + 1, total);
+  }
+  const nome = nomeDeArquivo(TITULO_LISTA, 'pdf');
+  baixarArquivo(doc.gerar(), nome);
+  toast.sucesso('PDF gerado', `${nome} (${total} folha${total > 1 ? 's' : ''})`);
+}
+
+/* ---- Excel (.xlsx) montado aqui mesmo: planilha OpenXML compactada em ZIP sem compressao ---- */
+const TABELA_CRC = (() => {
+  const t = new Uint32Array(256);
+  for (let n = 0; n < 256; n += 1) { let c = n; for (let k = 0; k < 8; k += 1) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; }
+  return t;
+})();
+function crc32(bytes) {
+  let c = 0xffffffff;
+  for (let i = 0; i < bytes.length; i += 1) c = TABELA_CRC[(c ^ bytes[i]) & 0xff] ^ (c >>> 8);
+  return (c ^ 0xffffffff) >>> 0;
+}
+/** ZIP sem compressao (metodo "store"): [{ nome, texto }] -> Blob. */
+function criarZip(arquivos, tipo) {
+  const enc = new TextEncoder(), partes = [], central = [];
+  const agora = new Date();
+  const hora = (agora.getHours() << 11) | (agora.getMinutes() << 5) | (agora.getSeconds() >> 1);
+  const data = ((agora.getFullYear() - 1980) << 9) | ((agora.getMonth() + 1) << 5) | agora.getDate();
+  let pos = 0;
+  arquivos.forEach(({ nome, texto }) => {
+    const n = enc.encode(nome), d = enc.encode(texto), crc = crc32(d);
+    const loc = new DataView(new ArrayBuffer(30));
+    [[0, 0x04034b50, 4], [4, 20, 2], [6, 0x0800, 2], [8, 0, 2], [10, hora, 2], [12, data, 2], [14, crc, 4], [18, d.length, 4], [22, d.length, 4], [26, n.length, 2], [28, 0, 2]]
+      .forEach(([o, v, t]) => (t === 4 ? loc.setUint32(o, v, true) : loc.setUint16(o, v, true)));
+    const cen = new DataView(new ArrayBuffer(46));
+    [[0, 0x02014b50, 4], [4, 20, 2], [6, 20, 2], [8, 0x0800, 2], [10, 0, 2], [12, hora, 2], [14, data, 2], [16, crc, 4], [20, d.length, 4], [24, d.length, 4],
+      [28, n.length, 2], [30, 0, 2], [32, 0, 2], [34, 0, 2], [36, 0, 2], [38, 0, 4], [42, pos, 4]]
+      .forEach(([o, v, t]) => (t === 4 ? cen.setUint32(o, v, true) : cen.setUint16(o, v, true)));
+    partes.push(new Uint8Array(loc.buffer), n, d);
+    central.push(new Uint8Array(cen.buffer), n);
+    pos += 30 + n.length + d.length;
+  });
+  const tamCentral = central.reduce((s, b) => s + b.length, 0);
+  const fim = new DataView(new ArrayBuffer(22));
+  [[0, 0x06054b50, 4], [4, 0, 2], [6, 0, 2], [8, arquivos.length, 2], [10, arquivos.length, 2], [12, tamCentral, 4], [16, pos, 4], [20, 0, 2]]
+    .forEach(([o, v, t]) => (t === 4 ? fim.setUint32(o, v, true) : fim.setUint16(o, v, true)));
+  return new Blob([...partes, ...central, new Uint8Array(fim.buffer)], { type: tipo });
+}
+const xmlTexto = (v) => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
+  .replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '');
+const letraColuna = (i) => String.fromCharCode(65 + i);
+/** Texto branco ou escuro sobre uma cor de cartao ("2F5B14"), mesma regra do desenho. */
+const corDoTextoHex = (hex) => corDoTexto({ color: `#${hex}` });
+
+/** Planilha da lista de cargos: titulo, subtitulo, linha de titulos azul congelada, filtro e cor do cartao. */
+function exportarCargosExcel() {
+  const linhas = linhasParaExportar();
+  const cols = COLUNAS_EXPORTACAO;
+  const ult = letraColuna(cols.length - 1);
+  const LIN_CAB = 4, fimDados = LIN_CAB + linhas.length;
+  // uma cor de preenchimento por cor de cartao (coluna "Pela cor")
+  const cores = [...new Set(linhas.map((r) => (normHex(r.color) || '#e0e0e0').slice(1).toUpperCase()))];
+  const ESTILO_COR = 8;   // estilos 8, 9, 10... = uma cor de cartao cada
+  const fills = ['<fill><patternFill patternType="none"/></fill>', '<fill><patternFill patternType="gray125"/></fill>',
+    '<fill><patternFill patternType="solid"><fgColor rgb="FF1E3A5F"/><bgColor indexed="64"/></patternFill></fill>',
+    '<fill><patternFill patternType="solid"><fgColor rgb="FFFEF3C7"/><bgColor indexed="64"/></patternFill></fill>',
+    ...cores.map((c) => `<fill><patternFill patternType="solid"><fgColor rgb="FF${c}"/><bgColor indexed="64"/></patternFill></fill>`)];
+  const borda = 'borderId="1" applyBorder="1"', meio = '<alignment vertical="center"/>';
+  const xfs = [
+    '<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>',
+    '<xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/>',
+    '<xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1"/>',
+    `<xf numFmtId="0" fontId="3" fillId="2" ${borda} xfId="0" applyFont="1" applyFill="1" applyAlignment="1"><alignment vertical="center" wrapText="1"/></xf>`,
+    `<xf numFmtId="0" fontId="0" fillId="0" ${borda} xfId="0" applyAlignment="1">${meio}</xf>`,
+    `<xf numFmtId="1" fontId="0" fillId="0" ${borda} xfId="0" applyNumberFormat="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>`,
+    `<xf numFmtId="0" fontId="0" fillId="3" ${borda} xfId="0" applyFill="1" applyAlignment="1">${meio}</xf>`,
+    `<xf numFmtId="1" fontId="0" fillId="3" ${borda} xfId="0" applyNumberFormat="1" applyFill="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>`,
+    // texto branco sobre as cores escuras do cartao (como no desenho)
+    ...cores.map((c, i) => `<xf numFmtId="0" fontId="${corDoTextoHex(c) === '#ffffff' ? 4 : 0}" fillId="${4 + i}" ${borda} xfId="0" applyFont="1" applyFill="1" applyAlignment="1">${meio}</xf>`),
+  ];
+  const estilos = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
+<fonts count="5"><font><sz val="10"/><name val="Arial"/><family val="2"/></font><font><b/><sz val="14"/><color rgb="FF1E3A5F"/><name val="Arial"/><family val="2"/></font><font><sz val="9"/><color rgb="FF64748B"/><name val="Arial"/><family val="2"/></font><font><b/><sz val="10"/><color rgb="FFFFFFFF"/><name val="Arial"/><family val="2"/></font><font><sz val="10"/><color rgb="FFFFFFFF"/><name val="Arial"/><family val="2"/></font></fonts>
+<fills count="${fills.length}">${fills.join('')}</fills>
+<borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border><border><left style="thin"><color rgb="FFCBD5E1"/></left><right style="thin"><color rgb="FFCBD5E1"/></right><top style="thin"><color rgb="FFCBD5E1"/></top><bottom style="thin"><color rgb="FFCBD5E1"/></bottom><diagonal/></border></borders>
+<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>
+<cellXfs count="${xfs.length}">${xfs.join('')}</cellXfs>
+<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles>
+</styleSheet>`;
+  const texto = (ref, v, s) => `<c r="${ref}" s="${s}" t="inlineStr"><is><t xml:space="preserve">${xmlTexto(v)}</t></is></c>`;
+  const numero = (ref, v, s) => `<c r="${ref}" s="${s}"><v>${Number(v) || 0}</v></c>`;
+  const filtrado = tabelaCargos && linhas.length < nodes.length;
+  const sub = [TITULO_LISTA, `${linhas.length} cargo(s)${filtrado ? ` (filtrado de ${nodes.length})` : ''}`,
+    projeto.contrato ? `Contrato: ${projeto.contrato}` : null, projeto.rev ? `Revisão: ${projeto.rev}` : null,
+    `Emitido em ${new Date().toLocaleDateString('pt-BR')}`].filter(Boolean).join('   ·   ');
+  const linhasXml = [
+    `<row r="1" ht="24" customHeight="1">${texto('A1', projeto.obra || identidade.titulo || 'Organograma', 1)}</row>`,
+    `<row r="2" ht="16" customHeight="1">${texto('A2', sub, 2)}</row>`,
+    `<row r="${LIN_CAB}" ht="22" customHeight="1">${cols.map((c, i) => texto(`${letraColuna(i)}${LIN_CAB}`, c.titulo, 3)).join('')}</row>`,
+    ...linhas.map((r, k) => {
+      const n = LIN_CAB + 1 + k, aviso = r.divergente;
+      return `<row r="${n}" ht="16" customHeight="1">${cols.map((c, i) => {
+        const ref = `${letraColuna(i)}${n}`;
+        if (c.numero) return numero(ref, c.valor(r), aviso ? 7 : 5);
+        if (c.cor) return texto(ref, c.valor(r), ESTILO_COR + cores.indexOf((normHex(r.color) || '#e0e0e0').slice(1).toUpperCase()));
+        return texto(ref, c.valor(r), aviso ? 6 : 4);
+      }).join('')}</row>`;
+    }),
+  ];
+  const planilha = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">
+<sheetPr><pageSetUpPr fitToPage="1"/></sheetPr>
+<dimension ref="A1:${ult}${Math.max(fimDados, LIN_CAB)}"/>
+<sheetViews><sheetView workbookViewId="0" showGridLines="0"><pane ySplit="${LIN_CAB}" topLeftCell="A${LIN_CAB + 1}" activePane="bottomLeft" state="frozen"/><selection pane="bottomLeft" activeCell="A${LIN_CAB + 1}" sqref="A${LIN_CAB + 1}"/></sheetView></sheetViews>
+<sheetFormatPr defaultRowHeight="15"/>
+<cols>${cols.map((c, i) => `<col min="${i + 1}" max="${i + 1}" width="${c.xls}" customWidth="1"/>`).join('')}</cols>
+<sheetData>${linhasXml.join('')}</sheetData>
+<autoFilter ref="A${LIN_CAB}:${ult}${Math.max(fimDados, LIN_CAB)}"/>
+<mergeCells count="2"><mergeCell ref="A1:${ult}1"/><mergeCell ref="A2:${ult}2"/></mergeCells>
+<pageMargins left="0.4" right="0.4" top="0.5" bottom="0.5" header="0.3" footer="0.3"/>
+<pageSetup paperSize="9" orientation="landscape" fitToWidth="1" fitToHeight="0"/>
+<headerFooter><oddFooter>&amp;L${xmlTexto(TITULO_LISTA)}&amp;RFolha &amp;P de &amp;N</oddFooter></headerFooter>
+</worksheet>`;
+  const aba = 'Cargos';
+  const livro = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">
+<sheets><sheet name="${aba}" sheetId="1" r:id="rId1"/></sheets>
+<definedNames><definedName name="_xlnm._FilterDatabase" localSheetId="0" hidden="1">${aba}!$A$${LIN_CAB}:$${ult}$${Math.max(fimDados, LIN_CAB)}</definedName><definedName name="_xlnm.Print_Titles" localSheetId="0">${aba}!$${LIN_CAB}:$${LIN_CAB}</definedName></definedNames>
+</workbook>`;
+  const blob = criarZip([
+    { nome: '[Content_Types].xml', texto: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>` },
+    { nome: '_rels/.rels', texto: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>` },
+    { nome: 'xl/workbook.xml', texto: livro },
+    { nome: 'xl/_rels/workbook.xml.rels', texto: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>` },
+    { nome: 'xl/styles.xml', texto: estilos },
+    { nome: 'xl/worksheets/sheet1.xml', texto: planilha },
+  ], 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+  const nome = nomeDeArquivo(TITULO_LISTA, 'xlsx');
+  baixarArquivo(blob, nome);
+  toast.sucesso('Excel gerado', nome);
 }
 
 const EMISSOES = ['Preliminar', 'Para comentários', 'Para aprovação', 'Aprovado', 'Cancelado'];
@@ -10329,7 +10571,11 @@ function abrirAplicativo({ perfil, usuario, base, nomeArquivo }) {
       cargos: {
         titulo: 'Cargos',
         caminho: ['Principal'],
-        acoes: [{ texto: 'Novo cargo', icone: 'mais', variante: 'primary', apenasEdicao: true, onClick: () => abrirModalCargo() }],
+        acoes: [
+          { texto: 'Exportar Excel', icone: 'excel', onClick: exportarCargosExcel },
+          { texto: 'Exportar PDF', icone: 'documento', variante: 'outline', onClick: () => exportarCargosPDF().catch((e) => toast.erro('Não foi possível gerar o PDF', e.message)) },
+          { texto: 'Novo cargo', icone: 'mais', variante: 'primary', apenasEdicao: true, onClick: () => abrirModalCargo() },
+        ],
         render: paginaCargos,
       },
       classificacoes: {
@@ -10421,7 +10667,7 @@ function mostrarEntrada() {
       textoBaseInicial: copiaLocalUsada
         ? 'Nenhuma base importada: será usada a cópia de trabalho guardada neste navegador.'
         : 'Nenhuma base importada: será usado um organograma de demonstração com dados fictícios.',
-      rodape: 'Organograma v2.1 — acesso pelo login do Portal KZ; a proteção real fica nas regras da nuvem.',
+      rodape: 'Organograma v2.2 — acesso pelo login do Portal KZ; a proteção real fica nas regras da nuvem.',
       portal: acessoPortal,
       onSairPortal: PORTAL_KZ.exigir ? sairDoPortal : undefined,
       privacidade: PRIVACIDADE,
