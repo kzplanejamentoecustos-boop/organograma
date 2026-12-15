@@ -7766,8 +7766,10 @@ function abrirPainelSessao({ perfil, descricao = '', abasExtras = [], onSair, on
 /* ===== app.js ===== */
 /* =============================================================================
    CTC App Base — app.js
-   Versao: 1.7.0 (modelo) — Organograma 2.3.1
+   Versao: 1.7.0 (modelo) — Organograma 2.3.2
    Organograma de obra / consorcio no padrao CTC App Standard v1.10.0.
+   2.3.2 (15/12/2026): nome sem nenhuma letra ou numero ("?", simbolos, emoji) conta como sem
+          nome, tambem no PDF (que trocava simbolos por "?") e ao preencher vaga.
    2.3.1 (15/12/2026): cargo sem pessoa: nome vazio, so "?" ou so tracos/pontos conta como sem
           nome; o cartao mostra so o cargo (tela e PDF), e Cargos/Excel mostram "vago".
    2.3.0 (15/12/2026): Desenho na horizontal refeito: cada gerencia num painel, equipe em lista
@@ -7984,10 +7986,11 @@ function criarBaseDemonstrativa() {
   };
 }
 
-/** Nome sem pessoa: vazio, so "?" ou so tracos/pontos conta como sem nome (o cartao mostra so o cargo). */
+/** Nome sem pessoa: sem nenhuma letra ou numero ("?", "-", "...", simbolos, emoji) conta como
+    sem nome; o cartao mostra so o cargo. */
 function limparNome(v) {
   const t = String(v || '').trim();
-  return /^[\s?¿\-\u2010-\u2015\u2212_.…*\/\\\u200b-\u200d\ufeff]*$/u.test(t) ? '' : t;
+  return /[\p{L}\p{N}]/u.test(t) ? t : '';
 }
 
 function normalizarCargo(raw) {
@@ -10348,7 +10351,7 @@ function abrirModalPreencher(n) {
       { nome: 'classificacao', rotulo: 'Nova classificação', tipo: 'select', opcoes: ocupaveis, obrigatorio: true, dica: 'A cor do cartão muda junto.' },
     ],
     onEnviar: (v) => {
-      n.name = String(v.nome).trim();
+      n.name = limparNome(v.nome);
       n.classificacao = v.classificacao;
       if (!n.corManual) n.color = corDaClassificacao(v.classificacao) || n.color;
       delete n.vaga;
@@ -10859,7 +10862,7 @@ function mostrarEntrada() {
       textoBaseInicial: copiaLocalUsada
         ? 'Nenhuma base importada: será usada a cópia de trabalho guardada neste navegador.'
         : 'Nenhuma base importada: será usado um organograma de demonstração com dados fictícios.',
-      rodape: 'Organograma v2.3.1 — acesso pelo login do Portal KZ; a proteção real fica nas regras da nuvem.',
+      rodape: 'Organograma v2.3.2 — acesso pelo login do Portal KZ; a proteção real fica nas regras da nuvem.',
       portal: acessoPortal,
       onSairPortal: PORTAL_KZ.exigir ? sairDoPortal : undefined,
       privacidade: PRIVACIDADE,
