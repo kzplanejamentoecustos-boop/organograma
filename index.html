@@ -7766,8 +7766,10 @@ function abrirPainelSessao({ perfil, descricao = '', abasExtras = [], onSair, on
 /* ===== app.js ===== */
 /* =============================================================================
    CTC App Base — app.js
-   Versao: 1.7.0 (modelo) — Organograma 2.4.1
+   Versao: 1.7.0 (modelo) — Organograma 2.4.2
    Organograma de obra / consorcio no padrao CTC App Standard v1.10.0.
+   2.4.2 (15/12/2026): cartao tirado do desenho sai mesmo com equipe; a equipe liga no chefe de
+          cima so no desenho (tela e PDF), o cadastro nao muda.
    2.4.1 (15/12/2026): "A Contratar" sai tambem quando so a classificacao escrita e A Contratar
           (cor diferente, ou outra grafia como "a contratar"); vale tambem para o PDF.
    2.4.0 (15/12/2026): Opcoes de layout: "Mostrar cargos A Contratar" (desligado, os cartoes saem
@@ -8930,7 +8932,9 @@ function desenharLinhas(lc, lw) {
 function criarDesenho({ onCartao } = {}) {
   const todos = nodes;
   todos.forEach((n) => { CAMPOS_TELA.forEach((k) => { if (k !== '_hid') delete n[k]; }); });
-  const vis = filtrarClassificacoes(visibleNodes(), classificacoesForaDaTela());
+  const daVisao = visibleNodes();
+  const vis = filtrarClassificacoes(daVisao, classificacoesForaDaTela());
+  const desfazer = religarPais(vis, daVisao);
   medirCartoes(vis);
   nodes = vis;
   let sv = '', largura = 400, altura = 200;
@@ -8942,6 +8946,7 @@ function criarDesenho({ onCartao } = {}) {
     sv = desenharLinhas(COR_LINHA, ESPESSURA_LINHA);
   } finally {
     nodes = todos;
+    desfazer();
   }
   const svg = svgEl('svg', { xmlns: SVG_NS, viewBox: `0 -14 ${rp(largura)} ${rp(altura + 14)}`, width: '100%', role: 'img', 'aria-label': 'Organograma' });
   paineisDesenho.forEach((p) => svg.append(svgEl('rect', { x: p.x, y: p.y, width: p.w, height: p.h, rx: 10, fill: COR_PAINEL })));
@@ -9198,7 +9203,7 @@ function abrirOpcoesLayout(aoMudar) {
     conteudo: [
       criarLinhaInterruptor({ texto: 'Compactar cargos finais', sub: 'Desenho vertical: três ou mais subordinados sem equipe ficam em duas colunas', ligado: compactLeaves, onMudar: mudar((v) => { compactLeaves = v; }) }).elemento,
       criarLinhaInterruptor({ texto: 'Desenho na horizontal', sub: 'Cada gerência em um painel, com a equipe em lista', ligado: globalDir === 'H', onMudar: mudar((v) => { globalDir = v ? 'H' : 'V'; }) }).elemento,
-      criarLinhaInterruptor({ texto: 'Mostrar cargos "A Contratar"', sub: 'Desligado, os cartões A Contratar saem do desenho (quem tem subordinado continua). Os indicadores seguem contando as vagas.', ligado: !ocultarAContratar, onMudar: mudar((v) => { ocultarAContratar = !v; }) }).elemento,
+      criarLinhaInterruptor({ texto: 'Mostrar cargos "A Contratar"', sub: 'Desligado, os cartões A Contratar saem do desenho; a equipe de quem saiu passa a ligar no chefe de cima. Os indicadores seguem contando as vagas.', ligado: !ocultarAContratar, onMudar: mudar((v) => { ocultarAContratar = !v; }) }).elemento,
       editavel ? null : criarAlerta({ tipo: 'info', mensagem: 'No perfil Visualizador as opções valem só para esta visualização.' }),
     ],
     acoes: [{ texto: 'Fechar', variante: 'primary' }],
@@ -9631,8 +9636,8 @@ function classificacoesForaDaTela() {
 
 /**
  * Tira os cartoes das classificacoes em "fora". Sai o cartao cuja cor OU cuja classificacao
- * escrita esta em "fora" (sem diferenca de maiusculas). Quem tem subordinado que continua
- * no desenho fica, para nao quebrar a hierarquia.
+ * escrita esta em "fora" (sem diferenca de maiusculas), mesmo que tenha equipe: a equipe dele
+ * passa a ligar no chefe de cima (religarPais, so durante o desenho).
  */
 function filtrarClassificacoes(lista, fora) {
   if (!fora || !fora.size) return lista;
@@ -9640,9 +9645,24 @@ function filtrarClassificacoes(lista, fora) {
   const chave = (t) => String(t || '').trim().toLowerCase();
   const foraL = new Set([...fora].map(chave));
   const ligado = (n) => !foraL.has(chave(lm[normHex(n.color) || '#e0e0e0'] || 'Sem classificação')) && !foraL.has(chave(n.classificacao));
-  const ids = new Set(lista.map((n) => n.id));
-  const porId = Object.fromEntries(lista.map((n) => [n.id, n]));
-  return lista.filter((n) => ligado(n) || [...subtreeIds(n.id)].some((id) => id !== n.id && ids.has(id) && ligado(porId[id])));
+  return lista.filter(ligado);
+}
+
+/**
+ * Liga cada cartao que ficou ao primeiro chefe de cima que tambem ficou no desenho, quando o
+ * chefe direto foi tirado pelo filtro. Muda o "pid" so durante o desenho: devolve a funcao
+ * que desfaz (chamar no finally). "antes" = lista antes do filtro (a visao da tela).
+ */
+function religarPais(ficou, antes) {
+  const ids = new Set(ficou.map((n) => n.id)), daVisao = new Set(antes.map((n) => n.id));
+  const porId = Object.fromEntries(nodes.map((n) => [n.id, n]));
+  const trocas = [];
+  ficou.forEach((n) => {
+    let p = n.pid;
+    while (p && !ids.has(p) && daVisao.has(p)) p = porId[p] ? porId[p].pid : null;
+    if (p !== n.pid) { trocas.push([n, n.pid]); n.pid = p || null; }
+  });
+  return () => trocas.forEach(([n, pid]) => { n.pid = pid; });
 }
 
 function dadosDoDesenho(modo, fora = null) {
@@ -9650,7 +9670,9 @@ function dadosDoDesenho(modo, fora = null) {
   viewMode = modo;
   const todos = nodes;
   todos.forEach((n) => { CAMPOS_TELA.forEach((k) => { if (k !== '_hid') delete n[k]; }); });
-  const vis = filtrarClassificacoes(visibleNodes(), fora);
+  const daVisao = visibleNodes();
+  const vis = filtrarClassificacoes(daVisao, fora);
+  const desfazer = religarPais(vis, daVisao);
   medirCartoes(vis);
   nodes = vis;
   let sv = '', largura = 400, altura = 200;
@@ -9662,6 +9684,7 @@ function dadosDoDesenho(modo, fora = null) {
     sv = desenharLinhas(COR_LINHA, ESPESSURA_LINHA);
   } finally {
     nodes = todos;
+    desfazer();
   }
   const linhas = [...sv.matchAll(/x1="(-?\d+)" y1="(-?\d+)" x2="(-?\d+)" y2="(-?\d+)"/g)].map((m) => m.slice(1, 5).map(Number));
   const cartoes = vis.filter((n) => n.lx !== undefined).map((n) => ({
@@ -10235,7 +10258,7 @@ function abrirModalPDF() {
       texto: c.label, cor: c.hex, contador: c.count, ligado: !fora.has(c.label),
       onMudar: (on) => { if (on) fora.delete(c.label); else fora.add(c.label); },
     }).elemento)),
-    nota('Desligue para tirar esses cartões (ex.: vagas). Quem tem subordinado visível continua, para não quebrar a hierarquia.'));
+    nota('Desligue para tirar esses cartões (ex.: vagas). A equipe de quem saiu passa a ligar no chefe de cima.'));
 
   // 3. Conteudo dos cartoes e da folha
   const interruptorConteudo = (chave, texto) => criarLinhaInterruptor({
@@ -10885,7 +10908,7 @@ function mostrarEntrada() {
       textoBaseInicial: copiaLocalUsada
         ? 'Nenhuma base importada: será usada a cópia de trabalho guardada neste navegador.'
         : 'Nenhuma base importada: será usado um organograma de demonstração com dados fictícios.',
-      rodape: 'Organograma v2.4.1 — acesso pelo login do Portal KZ; a proteção real fica nas regras da nuvem.',
+      rodape: 'Organograma v2.4.2 — acesso pelo login do Portal KZ; a proteção real fica nas regras da nuvem.',
       portal: acessoPortal,
       onSairPortal: PORTAL_KZ.exigir ? sairDoPortal : undefined,
       privacidade: PRIVACIDADE,
