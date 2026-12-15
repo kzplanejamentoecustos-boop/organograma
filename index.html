@@ -7766,8 +7766,10 @@ function abrirPainelSessao({ perfil, descricao = '', abasExtras = [], onSair, on
 /* ===== app.js ===== */
 /* =============================================================================
    CTC App Base — app.js
-   Versao: 1.7.0 (modelo) — Organograma 2.4.0
+   Versao: 1.7.0 (modelo) — Organograma 2.4.1
    Organograma de obra / consorcio no padrao CTC App Standard v1.10.0.
+   2.4.1 (15/12/2026): "A Contratar" sai tambem quando so a classificacao escrita e A Contratar
+          (cor diferente, ou outra grafia como "a contratar"); vale tambem para o PDF.
    2.4.0 (15/12/2026): Opcoes de layout: "Mostrar cargos A Contratar" (desligado, os cartoes saem
           do desenho na tela; o Gerar PDF ja abre com a mesma escolha).
    2.3.2 (15/12/2026): nome sem nenhuma letra ou numero ("?", simbolos, emoji) conta como sem
@@ -9622,14 +9624,22 @@ function paginaProjeto() {
 /** Classificacoes tiradas da tela pelas Opcoes de layout ("A Contratar"); null quando nada sai. */
 function classificacoesForaDaTela() {
   if (!ocultarAContratar) return null;
-  const fora = new Set(Object.values(colorLabelMap()).filter((l) => /^a contratar$/i.test(String(l).trim())));
-  return fora.size ? fora : null;
+  // "A Contratar" com qualquer grafia, pela cor do cartao ou pela classificacao escrita no cargo
+  const nomes = [...Object.values(colorLabelMap()), ...nodes.map((n) => n.classificacao || '')];
+  return new Set(['A Contratar', ...nomes.filter((l) => /^a contratar$/i.test(String(l).trim()))]);
 }
 
+/**
+ * Tira os cartoes das classificacoes em "fora". Sai o cartao cuja cor OU cuja classificacao
+ * escrita esta em "fora" (sem diferenca de maiusculas). Quem tem subordinado que continua
+ * no desenho fica, para nao quebrar a hierarquia.
+ */
 function filtrarClassificacoes(lista, fora) {
   if (!fora || !fora.size) return lista;
   const lm = colorLabelMap();
-  const ligado = (n) => !fora.has(lm[normHex(n.color) || '#e0e0e0'] || 'Sem classificação');
+  const chave = (t) => String(t || '').trim().toLowerCase();
+  const foraL = new Set([...fora].map(chave));
+  const ligado = (n) => !foraL.has(chave(lm[normHex(n.color) || '#e0e0e0'] || 'Sem classificação')) && !foraL.has(chave(n.classificacao));
   const ids = new Set(lista.map((n) => n.id));
   const porId = Object.fromEntries(lista.map((n) => [n.id, n]));
   return lista.filter((n) => ligado(n) || [...subtreeIds(n.id)].some((id) => id !== n.id && ids.has(id) && ligado(porId[id])));
@@ -10875,7 +10885,7 @@ function mostrarEntrada() {
       textoBaseInicial: copiaLocalUsada
         ? 'Nenhuma base importada: será usada a cópia de trabalho guardada neste navegador.'
         : 'Nenhuma base importada: será usado um organograma de demonstração com dados fictícios.',
-      rodape: 'Organograma v2.4.0 — acesso pelo login do Portal KZ; a proteção real fica nas regras da nuvem.',
+      rodape: 'Organograma v2.4.1 — acesso pelo login do Portal KZ; a proteção real fica nas regras da nuvem.',
       portal: acessoPortal,
       onSairPortal: PORTAL_KZ.exigir ? sairDoPortal : undefined,
       privacidade: PRIVACIDADE,
