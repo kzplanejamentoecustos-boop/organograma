@@ -7766,8 +7766,11 @@ function abrirPainelSessao({ perfil, descricao = '', abasExtras = [], onSair, on
 /* ===== app.js ===== */
 /* =============================================================================
    CTC App Base — app.js
-   Versao: 1.7.0 (modelo) — Organograma 2.2.0
+   Versao: 1.7.0 (modelo) — Organograma 2.3.0
    Organograma de obra / consorcio no padrao CTC App Standard v1.10.0.
+   2.3.0 (15/12/2026): Desenho na horizontal refeito: cada gerencia num painel, equipe em lista
+          ligada pela linha da esquerda; com um subordinado, ele fica abaixo; com dois ou mais
+          (ou subordinacao multipla), a equipe vai para a coluna da direita. Vale tambem no PDF.
    2.2.0 (09/12/2026): Cargos: Exportar Excel (.xlsx) e Exportar PDF da lista, com o que esta
           filtrado na tela e o mesmo cabecalho das folhas do organograma.
    2.1.0 (04/12/2026): celular e tablet: cabecalho numa linha, desenho primeiro, "Visao" em lista
@@ -8199,9 +8202,186 @@ function buildCh(){
 // ── Compute bounding box of a subtree ──
 // Returns {w, h} = total space needed, including the root node itself
 
+/* -----------------------------------------------------------------------------
+   Desenho horizontal (painéis por gerência)
+   - o cargo do topo fica em cima, centralizado; cada subordinado dele abre um painel;
+   - no painel, o gerente fica no canto e a equipe desce numa lista, ligada por uma
+     linha à esquerda;
+   - quem tem um só subordinado: o subordinado fica logo abaixo (linha pelo meio);
+   - quem tem dois ou mais (ou subordinação múltipla): a equipe vai para a coluna da
+     direita, ligada por uma chave.
+   ---------------------------------------------------------------------------- */
+const PH_IND = 22, PH_RAIL = 10, PH_COLG = 26, PH_ROWG = 12, PH_PAD = 14, PH_PGAP = 24, PH_BUS = 46;
+const COR_PAINEL = '#f2f5ef';
+let paineisDesenho = [];   // [{ x, y, w, h }] fundos dos painéis (desenho horizontal)
+let linhasPaineis = [];    // [[x1, y1, x2, y2]] linhas do desenho horizontal
+
+function layoutPaineis(){
+  const byId={}; nodes.forEach(n=>{ byId[n.id]=n; });
+  const {ch, dualIds}=buildCh();
+  // grupos de subordinação múltipla (mesmo conjunto de superiores visíveis)
+  const groups={}, gList=[];
+  nodes.forEach(n=>{
+    if(!dualIds.has(n.id)) return;
+    const ps=allParents(n).filter(id=>byId[id]);
+    if(!ps.length) return;
+    const k=ps.slice().sort().join('|');
+    if(!groups[k]){ groups[k]={parents:ps,members:[],host:null}; gList.push(groups[k]); }
+    groups[k].members.push(n.id);
+  });
+  const placed=new Set();
+  const ligs=[];   // { tipo: 'centro'|'trilho'|'chave'|'barra', pais, filhos }
+  // o grupo fica com o primeiro superior desenhado (o de cima)
+  const hostGroups=id=>gList.filter(g=>!g.host&&g.parents.includes(id)).map(g=>{ g.host=id; return g; });
+
+  // empilha blocos numa coluna: cada um desce até não encostar nos que já estão lá
+  function stack(blocks,x0,y0){
+    const out=[];
+    blocks.forEach(b=>{
+      let y=y0;
+      const col=out.filter(t=>t.x===x0);
+      if(col.length) y=Math.max(y,...col.map(t=>t.y+H(t.id)+PH_ROWG));
+      for(let it=0;it<500;it++){
+        let push=0;
+        b.items.forEach(t=>{
+          const ax=x0+t.x, ay=y+t.y;
+          out.forEach(o=>{
+            if(ax<o.x+NW+PH_COLG-1&&ax+NW>o.x-PH_COLG+1&&ay<o.y+H(o.id)+PH_ROWG&&ay+H(t.id)>o.y-PH_ROWG)
+              push=Math.max(push,o.y+H(o.id)+PH_ROWG-ay);
+          });
+        });
+        if(!push) break;
+        y+=push;
+      }
+      b.items.forEach(t=>out.push(Object.assign({},t,{x:x0+t.x,y:y+t.y})));
+    });
+    return out;
+  }
+
+  // um cargo e tudo o que fica abaixo dele; o cartão dele fica em (0,0)
+  function node(id,depth){
+    if(placed.has(id)) return {items:[]};
+    placed.add(id);
+    const items=[{id,x:0,y:0,depth}];
+    const own=(ch[id]||[]).filter(k=>!placed.has(k));
+    const gs=hostGroups(id);
+    const gm=gs.flatMap(g=>g.members).filter(m=>!placed.has(m));
+    if(own.length===1&&!gm.length){
+      const b=node(own[0],depth+1);
+      ligs.push({tipo:'centro',pais:[id],filhos:own});
+      b.items.forEach(t=>items.push(Object.assign({},t,{y:t.y+H(id)+PH_ROWG})));
+      return {items};
+    }
+    if(own.length||gm.length){
+      const blocks=[...own,...gm].map(k=>node(k,depth+1)).filter(b=>b.items.length);
+      if(own.length) ligs.push({tipo:'chave',pais:[id],filhos:own});
+      gs.forEach(g=>ligs.push({tipo:'chave',pais:g.parents,filhos:g.members}));
+      return {items:items.concat(stack(blocks,NW+PH_COLG,0))};
+    }
+    return {items};
+  }
+
+  // painel: o gerente no canto e a equipe em lista, ligada pela linha da esquerda
+  function painel(id,depth){
+    if(placed.has(id)) return {items:[]};
+    placed.add(id);
+    const items=[{id,x:0,y:0,depth}];
+    const own=(ch[id]||[]).filter(k=>!placed.has(k));
+    const gs=hostGroups(id);
+    const gm=gs.flatMap(g=>g.members).filter(m=>!placed.has(m));
+    const blocks=[...own,...gm].map(k=>node(k,depth+1)).filter(b=>b.items.length);
+    if(own.length||gm.length) ligs.push({tipo:'trilho',pais:[id],filhos:[...own,...gm]});
+    gs.forEach(g=>{ const outros=g.parents.filter(p=>p!==id); if(outros.length) ligs.push({tipo:'chave',pais:outros,filhos:g.members}); });
+    return {items:items.concat(stack(blocks,PH_IND,H(id)+PH_ROWG))};
+  }
+
+  const all=[]; paineisDesenho=[]; linhasPaineis=[];
+  // fileira de painéis a partir de x0, y0
+  function fileira(heads,depth,x0,y0){
+    let px=x0;
+    heads.forEach(hd=>{
+      const b=painel(hd,depth); if(!b.items.length) return;
+      const w=Math.max(...b.items.map(t=>t.x+NW)), hh=Math.max(...b.items.map(t=>t.y+H(t.id)));
+      b.items.forEach(t=>all.push(Object.assign({},t,{x:t.x+px+PH_PAD,y:t.y+y0+PH_PAD})));
+      paineisDesenho.push({x:px,y:y0,w:w+2*PH_PAD,h:hh+2*PH_PAD});
+      px+=w+2*PH_PAD+PH_PGAP;
+    });
+    return Math.max(0,px-x0-PH_PGAP);
+  }
+  const larguraFileira=(heads,depth)=>{
+    // mede sem gravar: desenha numa cópia do estado e desfaz
+    const snapP=new Set(placed), snapH=gList.map(g=>g.host), nAll=all.length, nPn=paineisDesenho.length, nLg=ligs.length;
+    const w=fileira(heads,depth,0,0);
+    placed.clear(); snapP.forEach(x=>placed.add(x)); gList.forEach((g,i)=>{ g.host=snapH[i]; });
+    all.length=nAll; paineisDesenho.length=nPn; ligs.length=nLg;
+    return w;
+  };
+
+  const setorView=viewMode!=='all'&&viewMode!=='geral';
+  const roots=nodes.filter(n=>(!n.pid||!byId[n.pid])&&!dualIds.has(n.id));
+  nodes.forEach(n=>{ if(dualIds.has(n.id)&&!allParents(n).some(p=>byId[p])) roots.push(n); });
+  let x=0;
+  roots.forEach(r=>{
+    if(placed.has(r.id)) return;
+    if(setorView){ const w=fileira([r.id],0,x,0); x+=w+PH_PGAP; return; }
+    placed.add(r.id);
+    const heads=[...(ch[r.id]||[]),...hostGroups(r.id).flatMap(g=>g.members)].filter(k=>!placed.has(k));
+    if(!heads.length){ all.push({id:r.id,x,y:0,depth:0}); x+=NW+PH_PGAP; return; }
+    const wf=larguraFileira(heads,1), w=Math.max(wf,NW);
+    all.push({id:r.id,x:x+(w-NW)/2,y:0,depth:0});
+    fileira(heads,1,x+(w-wf)/2,H(r.id)+PH_BUS);
+    ligs.push({tipo:'barra',pais:[r.id],filhos:heads});
+    x+=w+PH_PGAP;
+  });
+  // cargos que sobraram (ciclos de subordinação): ficam soltos à direita
+  nodes.forEach(n=>{
+    if(placed.has(n.id)) return;
+    const b=node(n.id,0);
+    b.items.forEach(t=>all.push(Object.assign({},t,{x:t.x+x})));
+    x+=Math.max(NW,...b.items.map(t=>t.x+NW))+PH_PGAP;
+  });
+
+  all.forEach(t=>{
+    const n=byId[t.id]; if(!n) return;
+    n.lx=t.x+20; n.py=t.y; n.px=n.lx+NW/2; n.depth=t.depth; n.rowH=H(t.id);
+  });
+  paineisDesenho.forEach(p=>{ p.x+=20; });
+
+  // linhas, com as posições finais
+  const seg=(a,b,c,d)=>linhasPaineis.push([a,b,c,d]);
+  const mid=n=>n.py+H(n)/2;
+  ligs.forEach(l=>{
+    const ps=l.pais.map(id=>byId[id]).filter(n=>n&&n.lx!==undefined);
+    const fs=l.filhos.map(id=>byId[id]).filter(n=>n&&n.lx!==undefined);
+    if(!ps.length||!fs.length) return;
+    const p=ps[0];
+    if(l.tipo==='centro'){
+      seg(p.px,p.py+H(p),fs[0].px,fs[0].py);
+    } else if(l.tipo==='trilho'){
+      const rx=p.lx+PH_RAIL;
+      seg(rx,p.py+H(p),rx,Math.max(...fs.map(mid)));
+      fs.forEach(f=>seg(rx,mid(f),f.lx,mid(f)));
+    } else if(l.tipo==='chave'){
+      const rx=Math.min(...fs.map(f=>f.lx))-PH_COLG/2;
+      ps.forEach(q=>seg(q.lx+NW<=rx?q.lx+NW:q.lx,mid(q),rx,mid(q)));
+      const ys=[...ps.map(mid),...fs.map(mid)];
+      seg(rx,Math.min(...ys),rx,Math.max(...ys));
+      fs.forEach(f=>seg(rx,mid(f),f.lx,mid(f)));
+    } else if(l.tipo==='barra'){
+      const by=p.py+H(p)+PH_BUS/2;
+      const xs=fs.map(f=>f.lx+PH_RAIL);
+      seg(p.px,p.py+H(p),p.px,by);
+      seg(Math.min(p.px,...xs),by,Math.max(p.px,...xs),by);
+      fs.forEach((f,i)=>seg(xs[i],by,xs[i],f.py));
+    }
+  });
+}
+
 function layout(){
   if(!nodes.length) return;
   nodes.forEach(n=>{ delete n.lx; delete n.px; delete n.py; delete n.depth; delete n.rowH; delete n.tdx; });
+  paineisDesenho=[]; linhasPaineis=[];
+  if(globalDir==='H'){ layoutPaineis(); return; }
   const byId={}; nodes.forEach(n=>{ byId[n.id]=n; });
   const {ch, dualIds}=buildCh();
   const ROOT='__raiz__', GAPX=VG_H;
@@ -8582,6 +8762,7 @@ const lk = (a, b) => `${a}|${b}`;
 
 /** Linhas de ligacao (texto SVG) para os cargos ja posicionados. */
 function desenharLinhas(lc, lw) {
+  if (globalDir === 'H') return linhasPaineis.map(([a, b, c, d]) => L(a, b, c, d, lc, lw)).join('');
   const links = new Set(nodes.filter((n) => n.pid).map((n) => lk(n.pid, n.id)));
   let sv='';
 
@@ -8738,13 +8919,14 @@ function criarDesenho({ onCartao } = {}) {
   try {
     layout();
     const pos = nodes.filter((n) => n.lx !== undefined);
-    largura = pos.length ? Math.max(...pos.map((n) => n.lx + NW)) + 24 : 400;
-    altura = pos.length ? Math.max(...pos.map((n) => n.py + H(n))) + 24 : 200;
+    largura = pos.length ? Math.max(...pos.map((n) => n.lx + NW), ...paineisDesenho.map((p) => p.x + p.w)) + 24 : 400;
+    altura = pos.length ? Math.max(...pos.map((n) => n.py + H(n)), ...paineisDesenho.map((p) => p.y + p.h)) + 24 : 200;
     sv = desenharLinhas(COR_LINHA, ESPESSURA_LINHA);
   } finally {
     nodes = todos;
   }
   const svg = svgEl('svg', { xmlns: SVG_NS, viewBox: `0 -14 ${rp(largura)} ${rp(altura + 14)}`, width: '100%', role: 'img', 'aria-label': 'Organograma' });
+  paineisDesenho.forEach((p) => svg.append(svgEl('rect', { x: p.x, y: p.y, width: p.w, height: p.h, rx: 10, fill: COR_PAINEL })));
   const grupoLinhas = svgEl('g');
   grupoLinhas.innerHTML = sv;
   svg.append(grupoLinhas);
@@ -8996,8 +9178,8 @@ function abrirOpcoesLayout(aoMudar) {
   criarModal({
     titulo: 'Opções de layout', destruirAoFechar: true,
     conteudo: [
-      criarLinhaInterruptor({ texto: 'Compactar cargos finais', sub: 'Três ou mais subordinados sem equipe ficam em duas colunas', ligado: compactLeaves, onMudar: mudar((v) => { compactLeaves = v; }) }).elemento,
-      criarLinhaInterruptor({ texto: 'Desenho na horizontal', sub: 'Subordinados à direita do superior, em coluna', ligado: globalDir === 'H', onMudar: mudar((v) => { globalDir = v ? 'H' : 'V'; }) }).elemento,
+      criarLinhaInterruptor({ texto: 'Compactar cargos finais', sub: 'Desenho vertical: três ou mais subordinados sem equipe ficam em duas colunas', ligado: compactLeaves, onMudar: mudar((v) => { compactLeaves = v; }) }).elemento,
+      criarLinhaInterruptor({ texto: 'Desenho na horizontal', sub: 'Cada gerência em um painel, com a equipe em lista', ligado: globalDir === 'H', onMudar: mudar((v) => { globalDir = v ? 'H' : 'V'; }) }).elemento,
       editavel ? null : criarAlerta({ tipo: 'info', mensagem: 'No perfil Visualizador as opções valem só para esta visualização.' }),
     ],
     acoes: [{ texto: 'Fechar', variante: 'primary' }],
@@ -9441,8 +9623,8 @@ function dadosDoDesenho(modo, fora = null) {
   try {
     layout();
     const pos = nodes.filter((n) => n.lx !== undefined);
-    largura = pos.length ? Math.max(...pos.map((n) => n.lx + NW)) + 24 : 400;
-    altura = pos.length ? Math.max(...pos.map((n) => n.py + H(n))) + 24 : 200;
+    largura = pos.length ? Math.max(...pos.map((n) => n.lx + NW), ...paineisDesenho.map((p) => p.x + p.w)) + 24 : 400;
+    altura = pos.length ? Math.max(...pos.map((n) => n.py + H(n)), ...paineisDesenho.map((p) => p.y + p.h)) + 24 : 200;
     sv = desenharLinhas(COR_LINHA, ESPESSURA_LINHA);
   } finally {
     nodes = todos;
@@ -9452,8 +9634,9 @@ function dadosDoDesenho(modo, fora = null) {
     n, x: n.lx, y: n.py, w: NW, h: H(n), cor: normHex(n.color) || '#e0e0e0', txt: corDoTexto(n), linhas: linhasDoCartao(n), hid: n._hid || 0,
   }));
   const lista = filtrarClassificacoes(escopo(modo), fora);
+  const paineis = paineisDesenho.map((p) => ({ ...p }));
   viewMode = antes;
-  return { largura, altura, linhas, cartoes, lista };
+  return { largura, altura, linhas, cartoes, lista, paineis };
 }
 
 /* ---------- Escritor de PDF minimo ---------- */
@@ -9633,6 +9816,7 @@ function desenharOrganogramaNaFolha(g, d, { pw, ph, MARG, CAB, RODAPE, IND, SELO
   const areaTopo = MARG + CAB + 8 + SELO, areaAlt = ph - areaTopo - MARG - IND - RODAPE;
   const ox = (pw - d.largura * s) / 2, oy = areaTopo + 14 * s + Math.max(0, (areaAlt - (d.altura + 14) * s) / 2);
   const X = (x) => ox + x * s, Yd = (y) => oy + y * s;
+  (d.paineis || []).forEach((p) => g.retangulo(X(p.x), Yd(p.y), p.w * s, p.h * s, { r: 10 * s, preenchimento: COR_PAINEL }));
   d.linhas.forEach(([x1, y1, x2, y2]) => g.linha(X(x1), Yd(y1), X(x2), Yd(y2), COR_LINHA, Math.max(0.4, ESPESSURA_LINHA * s)));
   d.cartoes.forEach((c) => {
     g.retangulo(X(c.x), Yd(c.y), c.w * s, c.h * s, { r: Math.min(18, c.h / 2) * s, preenchimento: c.cor, contorno: escurecer(c.cor, 0.25), espessura: Math.max(0.4, 1.2 * s) });
@@ -10667,7 +10851,7 @@ function mostrarEntrada() {
       textoBaseInicial: copiaLocalUsada
         ? 'Nenhuma base importada: será usada a cópia de trabalho guardada neste navegador.'
         : 'Nenhuma base importada: será usado um organograma de demonstração com dados fictícios.',
-      rodape: 'Organograma v2.2 — acesso pelo login do Portal KZ; a proteção real fica nas regras da nuvem.',
+      rodape: 'Organograma v2.3 — acesso pelo login do Portal KZ; a proteção real fica nas regras da nuvem.',
       portal: acessoPortal,
       onSairPortal: PORTAL_KZ.exigir ? sairDoPortal : undefined,
       privacidade: PRIVACIDADE,
