@@ -7766,8 +7766,10 @@ function abrirPainelSessao({ perfil, descricao = '', abasExtras = [], onSair, on
 /* ===== app.js ===== */
 /* =============================================================================
    CTC App Base — app.js
-   Versao: 1.7.0 (modelo) — Organograma 2.3.2
+   Versao: 1.7.0 (modelo) — Organograma 2.4.0
    Organograma de obra / consorcio no padrao CTC App Standard v1.10.0.
+   2.4.0 (15/12/2026): Opcoes de layout: "Mostrar cargos A Contratar" (desligado, os cartoes saem
+          do desenho na tela; o Gerar PDF ja abre com a mesma escolha).
    2.3.2 (15/12/2026): nome sem nenhuma letra ou numero ("?", simbolos, emoji) conta como sem
           nome, tambem no PDF (que trocava simbolos por "?") e ao preencher vaga.
    2.3.1 (15/12/2026): cargo sem pessoa: nome vazio, so "?" ou so tracos/pontos conta como sem
@@ -7938,6 +7940,7 @@ let projeto = {};
 let globalDir = 'V';
 let nodeDir = {};
 let compactLeaves = true;
+let ocultarAContratar = false;   // tira da tela os cartoes "A Contratar" (opcao de layout)
 let viewMode = 'all';     // 'all' | 'geral' | id do cargo que define o setor
 
 /** Campos de tela calculados pelo layout (nao vao para a base). */
@@ -8018,6 +8021,7 @@ function carregarDados(base) {
   globalDir = cfg.globalDir === 'H' ? 'H' : 'V';
   nodeDir = { ...(cfg.nodeDir || {}) };
   compactLeaves = cfg.compact !== false;
+  ocultarAContratar = cfg.ocultarAContratar === true;
   coresClassificacao = { ...COR_PADRAO, ...(cfg.coresClassificacao || {}) };
   contaClassificacao = { ...(cfg.contaClassificacao || {}) };
   projeto = { ...(dados.projeto || {}) };
@@ -8047,7 +8051,7 @@ function obterBaseParaSalvar() {
     dados: {
       ...base.dados,
       cargos: nodes.map(limparCargo),
-      config: { globalDir, nodeDir, compact: compactLeaves, coresClassificacao, contaClassificacao },
+      config: { globalDir, nodeDir, compact: compactLeaves, ocultarAContratar, coresClassificacao, contaClassificacao },
       projeto,
       classificacoes,
     },
@@ -8064,6 +8068,7 @@ function converterFormatoAnterior(d) {
   globalDir = d.globalDir === 'H' ? 'H' : 'V';
   nodeDir = { ...(d.nodeDir || {}) };
   compactLeaves = !(d.cfg && d.cfg.compact === false);
+  ocultarAContratar = false;
   const p = d.project || {};
   projeto = {
     obra: p.obra || '', contrato: p.contrato || '', rev: p.rev || '', resp: p.resp || '',
@@ -8923,7 +8928,7 @@ function desenharLinhas(lc, lw) {
 function criarDesenho({ onCartao } = {}) {
   const todos = nodes;
   todos.forEach((n) => { CAMPOS_TELA.forEach((k) => { if (k !== '_hid') delete n[k]; }); });
-  const vis = visibleNodes();
+  const vis = filtrarClassificacoes(visibleNodes(), classificacoesForaDaTela());
   medirCartoes(vis);
   nodes = vis;
   let sv = '', largura = 400, altura = 200;
@@ -9191,6 +9196,7 @@ function abrirOpcoesLayout(aoMudar) {
     conteudo: [
       criarLinhaInterruptor({ texto: 'Compactar cargos finais', sub: 'Desenho vertical: três ou mais subordinados sem equipe ficam em duas colunas', ligado: compactLeaves, onMudar: mudar((v) => { compactLeaves = v; }) }).elemento,
       criarLinhaInterruptor({ texto: 'Desenho na horizontal', sub: 'Cada gerência em um painel, com a equipe em lista', ligado: globalDir === 'H', onMudar: mudar((v) => { globalDir = v ? 'H' : 'V'; }) }).elemento,
+      criarLinhaInterruptor({ texto: 'Mostrar cargos "A Contratar"', sub: 'Desligado, os cartões A Contratar saem do desenho (quem tem subordinado continua). Os indicadores seguem contando as vagas.', ligado: !ocultarAContratar, onMudar: mudar((v) => { ocultarAContratar = !v; }) }).elemento,
       editavel ? null : criarAlerta({ tipo: 'info', mensagem: 'No perfil Visualizador as opções valem só para esta visualização.' }),
     ],
     acoes: [{ texto: 'Fechar', variante: 'primary' }],
@@ -9613,6 +9619,13 @@ function paginaProjeto() {
  * Tira os cartoes das classificacoes desligadas; quem tem subordinado que continua
  * fica, para nao quebrar a hierarquia.
  */
+/** Classificacoes tiradas da tela pelas Opcoes de layout ("A Contratar"); null quando nada sai. */
+function classificacoesForaDaTela() {
+  if (!ocultarAContratar) return null;
+  const fora = new Set(Object.values(colorLabelMap()).filter((l) => /^a contratar$/i.test(String(l).trim())));
+  return fora.size ? fora : null;
+}
+
 function filtrarClassificacoes(lista, fora) {
   if (!fora || !fora.size) return lista;
   const lm = colorLabelMap();
@@ -10152,7 +10165,7 @@ function abrirModalPDF() {
   const setores = getSectors();
   const escolhidos = new Set(setores.map((sc) => sc.id));
   const classificacoes = colorSummary(nodes);
-  const fora = new Set();
+  const fora = new Set(classificacoesForaDaTela() || []);   // comeca igual a tela
   const conteudoCartao = { nomes: true, atividades: true, legenda: true };
   const rotulo = (texto) => h('div', { class: 'ctc-field__label' }, texto);
   const nota = (texto) => h('p', { class: 'ctc-text-xs ctc-text-muted' }, texto);
@@ -10209,7 +10222,7 @@ function abrirModalPDF() {
   const colunaClassificacoes = h('div', { class: 'ctc-stack' },
     rotulo('Classificações no desenho'),
     h('div', {}, classificacoes.map((c) => criarLinhaInterruptor({
-      texto: c.label, cor: c.hex, contador: c.count, ligado: true,
+      texto: c.label, cor: c.hex, contador: c.count, ligado: !fora.has(c.label),
       onMudar: (on) => { if (on) fora.delete(c.label); else fora.add(c.label); },
     }).elemento)),
     nota('Desligue para tirar esses cartões (ex.: vagas). Quem tem subordinado visível continua, para não quebrar a hierarquia.'));
@@ -10862,7 +10875,7 @@ function mostrarEntrada() {
       textoBaseInicial: copiaLocalUsada
         ? 'Nenhuma base importada: será usada a cópia de trabalho guardada neste navegador.'
         : 'Nenhuma base importada: será usado um organograma de demonstração com dados fictícios.',
-      rodape: 'Organograma v2.3.2 — acesso pelo login do Portal KZ; a proteção real fica nas regras da nuvem.',
+      rodape: 'Organograma v2.4.0 — acesso pelo login do Portal KZ; a proteção real fica nas regras da nuvem.',
       portal: acessoPortal,
       onSairPortal: PORTAL_KZ.exigir ? sairDoPortal : undefined,
       privacidade: PRIVACIDADE,
