@@ -7766,8 +7766,10 @@ function abrirPainelSessao({ perfil, descricao = '', abasExtras = [], onSair, on
 /* ===== app.js ===== */
 /* =============================================================================
    CTC App Base — app.js
-   Versao: 1.7.0 (modelo) — Organograma 2.5.0
+   Versao: 1.7.0 (modelo) — Organograma 2.5.1
    Organograma de obra / consorcio no padrao CTC App Standard v1.10.0.
+   2.5.1 (16/12/2026): ordem lateral tambem para cargos com varios chefes (agrupa a mesma funcao
+          e libera os botoes Esquerda/Direita na edicao).
    2.5.0 (16/12/2026): ordem lateral dos cartoes: mesma funcao do mesmo chefe fica lado a lado
           (ignora "de/do" e abreviacoes); botoes Esquerda/Direita/Ordem automatica na edicao do cargo.
    2.4.2 (15/12/2026): cartao tirado do desenho sai mesmo com equipe; a equipe liga no chefe de
@@ -8254,6 +8256,7 @@ function layoutPaineis(){
     if(!groups[k]){ groups[k]={parents:ps,members:[],host:null}; gList.push(groups[k]); }
     groups[k].members.push(n.id);
   });
+  gList.forEach(g=>{ g.members=ordenarIrmaos(g.members.map(m=>byId[m])).map(n=>n.id); });
   const placed=new Set();
   const ligs=[];   // { tipo: 'centro'|'trilho'|'chave'|'barra', pais, filhos }
   // o grupo fica com o primeiro superior desenhado (o de cima)
@@ -8420,6 +8423,7 @@ function layout(){
     (groups[k]=groups[k]||{key:k,parents:ps,members:[]}).members.push(n.id);
     groupOf[n.id]=groups[k];
   });
+  Object.values(groups).forEach(g=>{ g.members=ordenarIrmaos(g.members.map(m=>byId[m])).map(n=>n.id); });
 
   // Dono de cada grupo = ancestral comum mais próximo dos superiores
   const ownerMemo={};
@@ -9328,12 +9332,12 @@ function abrirModalCargo(cargo = null, superior = null) {
   });
   /* Posicao lateral entre os colegas (mesmo chefe): muda na hora, sem precisar salvar */
   let blocoOrdem = null;
-  if (editando && cargo.pid && !isMulti(cargo)) {
+  if (editando && cargo.pid) {
     const textoPos = h('span', { class: 'ctc-field__hint' });
     const mostrarPos = () => {
       const lista = colegasDe(cargo);
       textoPos.textContent = lista.length > 1
-        ? `Posição ${lista.indexOf(cargo) + 1} de ${lista.length} entre os cargos do mesmo chefe${lista.some((n) => Number.isFinite(n.ordem)) ? ' (ordem manual)' : ' (automática: mesma função lado a lado)'}.`
+        ? `Posição ${lista.indexOf(cargo) + 1} de ${lista.length} entre os colegas do mesmo chefe${lista.some((n) => Number.isFinite(n.ordem)) ? ' (ordem manual)' : ' (automática: mesma função lado a lado)'}.`
         : 'Único cargo abaixo deste chefe.';
     };
     const aplicar = (fn) => () => { if (fn() === false) return; alterou(); atualizarTelas(); mostrarPos(); };
@@ -10512,8 +10516,13 @@ function ordenarIrmaos(lista) {
   lista.forEach((n, i) => { const k = chaveAgrupar(n), e = chaveFuncao(n.role); if (!(k in primeiro)) primeiro[k] = i; if (!(e in exato)) exato[e] = i; });
   return comPos.sort((a, b) => primeiro[chaveAgrupar(a[0])] - primeiro[chaveAgrupar(b[0])] || exato[chaveFuncao(a[0].role)] - exato[chaveFuncao(b[0].role)] || a[1] - b[1]).map((x) => x[0]);
 }
-/** Colegas do cargo (mesmo chefe principal, mesma faixa), na ordem em que aparecem no desenho. */
+/** Colegas do cargo, na ordem do desenho: mesmo chefe principal e mesma faixa; ou, se tem
+ *  varios chefes, os outros cargos com exatamente os mesmos chefes. */
 function colegasDe(cargo) {
+  if (isMulti(cargo)) {
+    const chave = (n) => allParents(n).slice().sort().join('|'), k = chave(cargo);
+    return ordenarIrmaos(nodes.filter((x) => isMulti(x) && chave(x) === k));
+  }
   return ordenarIrmaos(nodes.filter((x) => x.pid === cargo.pid && !isMulti(x) && Boolean(x.staff) === Boolean(cargo.staff)));
 }
 /** Move o cargo uma posicao para o lado (passo -1 = esquerda, +1 = direita). */
@@ -10962,7 +10971,7 @@ function mostrarEntrada() {
       textoBaseInicial: copiaLocalUsada
         ? 'Nenhuma base importada: será usada a cópia de trabalho guardada neste navegador.'
         : 'Nenhuma base importada: será usado um organograma de demonstração com dados fictícios.',
-      rodape: 'Organograma v2.5.0 — acesso pelo login do Portal KZ; a proteção real fica nas regras da nuvem.',
+      rodape: 'Organograma v2.5.1 — acesso pelo login do Portal KZ; a proteção real fica nas regras da nuvem.',
       portal: acessoPortal,
       onSairPortal: PORTAL_KZ.exigir ? sairDoPortal : undefined,
       privacidade: PRIVACIDADE,
