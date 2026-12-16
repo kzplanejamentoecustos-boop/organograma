@@ -7766,8 +7766,10 @@ function abrirPainelSessao({ perfil, descricao = '', abasExtras = [], onSair, on
 /* ===== app.js ===== */
 /* =============================================================================
    CTC App Base — app.js
-   Versao: 1.7.0 (modelo) — Organograma 2.5.1
+   Versao: 1.7.0 (modelo) — Organograma 2.6.0
    Organograma de obra / consorcio no padrao CTC App Standard v1.10.0.
+   2.6.0 (16/12/2026): nome padrao dos arquivos CODIGO_TIPO_REVISAO_DATA (ex.: WSF3-_ORGANOGRAMA_R00_
+          2026-12-04.pdf); codigo editavel em Projeto (vazio = WSF3-), revisao vazia = R00.
    2.5.1 (16/12/2026): ordem lateral tambem para cargos com varios chefes (agrupa a mesma funcao
           e libera os botoes Esquerda/Direita na edicao).
    2.5.0 (16/12/2026): ordem lateral dos cartoes: mesma funcao do mesmo chefe fica lado a lado
@@ -9620,6 +9622,7 @@ function paginaProjeto() {
       { nome: 'obra', rotulo: 'Obra', larguraTotal: true, obrigatorio: true },
       { nome: 'contrato', rotulo: 'Contrato' },
       { nome: 'rev', rotulo: 'Revisão', placeholder: 'R00' },
+      { nome: 'codigoArquivo', rotulo: 'Código do documento (início do nome dos arquivos)', placeholder: CODIGO_ARQUIVO_PADRAO, dica: 'Arquivos saem como CÓDIGO_ORGANOGRAMA_REVISÃO_DATA. Vazio = ' + CODIGO_ARQUIVO_PADRAO },
       { nome: 'resp', rotulo: 'Responsável' },
       { nome: 'coName', rotulo: 'Empresa / consórcio' },
       { nome: 'clName', rotulo: 'Cliente' },
@@ -9982,9 +9985,7 @@ async function gerarPDF({
     opcoesCartao = opcoesTela;
   }
   const blob = doc.gerar();
-  const hoje = new Date().toISOString().slice(0, 10);
-  const base = String(titulo || 'Organograma').normalize('NFD').replace(/[̀-ͯ]/g, '');
-  const nome = `${base}${projeto.rev ? `_${projeto.rev}` : ''}_${hoje}.pdf`.replace(/[^\w.\-]+/g, '_');
+  const nome = nomeDeArquivo('Organograma', 'pdf');
   const url = URL.createObjectURL(blob);
   const link = h('a', { href: url, download: nome });
   document.body.append(link); link.click(); link.remove();
@@ -10000,11 +10001,18 @@ async function gerarPDF({
    ========================================================================== */
 
 /** Nome de arquivo sem acentos: "Relacao_de_cargos_R01_2026-12-09.pdf". */
-function nomeDeArquivo(titulo, extensao) {
+/** Codigo padrao do inicio do nome dos arquivos (Projeto > Codigo do documento). */
+const CODIGO_ARQUIVO_PADRAO = 'WSF3-';
+/**
+ * Nome padrao dos arquivos gerados: CODIGO_TIPO_REVISAO_AAAA-MM-DD.ext
+ * Ex.: WSF3-_ORGANOGRAMA_R00_2026-12-04.pdf (so a data muda: e a data do dia).
+ */
+function nomeDeArquivo(tipo, extensao) {
   const hoje = new Date();
   const data = `${hoje.getFullYear()}-${String(hoje.getMonth() + 1).padStart(2, '0')}-${String(hoje.getDate()).padStart(2, '0')}`;
-  const base = String(titulo).normalize('NFD').replace(/[̀-ͯ]/g, '');
-  return `${base}${projeto.rev ? `_${projeto.rev}` : ''}_${data}.${extensao}`.replace(/[^\w.\-]+/g, '_');
+  const limpar = (t) => String(t).normalize('NFD').replace(/[̀-ͯ]/g, '').trim();
+  const codigo = limpar(projeto.codigoArquivo || CODIGO_ARQUIVO_PADRAO);
+  return `${codigo}_${limpar(tipo).toUpperCase()}_${limpar(projeto.rev || 'R00')}_${data}.${extensao}`.replace(/[^\w.\-]+/g, '_');
 }
 
 function baixarArquivo(blob, nome) {
@@ -10082,7 +10090,7 @@ async function exportarCargosPDF() {
     g.retangulo(M, topo, larg, ALT_CAB + Math.min(porFolha, linhas.length - f * porFolha) * ALT_LINHA, { contorno: '#cbd5e1', espessura: 0.6 });
     rodapeFolha(g, pw, ph, TITULO_LISTA, f + 1, total);
   }
-  const nome = nomeDeArquivo(TITULO_LISTA, 'pdf');
+  const nome = nomeDeArquivo('Cargos', 'pdf');
   baixarArquivo(doc.gerar(), nome);
   toast.sucesso('PDF gerado', `${nome} (${total} folha${total > 1 ? 's' : ''})`);
 }
@@ -10216,7 +10224,7 @@ function exportarCargosExcel() {
     { nome: 'xl/styles.xml', texto: estilos },
     { nome: 'xl/worksheets/sheet1.xml', texto: planilha },
   ], 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-  const nome = nomeDeArquivo(TITULO_LISTA, 'xlsx');
+  const nome = nomeDeArquivo('Cargos', 'xlsx');
   baixarArquivo(blob, nome);
   toast.sucesso('Excel gerado', nome);
 }
@@ -10971,7 +10979,7 @@ function mostrarEntrada() {
       textoBaseInicial: copiaLocalUsada
         ? 'Nenhuma base importada: será usada a cópia de trabalho guardada neste navegador.'
         : 'Nenhuma base importada: será usado um organograma de demonstração com dados fictícios.',
-      rodape: 'Organograma v2.5.1 — acesso pelo login do Portal KZ; a proteção real fica nas regras da nuvem.',
+      rodape: 'Organograma v2.6.0 — acesso pelo login do Portal KZ; a proteção real fica nas regras da nuvem.',
       portal: acessoPortal,
       onSairPortal: PORTAL_KZ.exigir ? sairDoPortal : undefined,
       privacidade: PRIVACIDADE,
