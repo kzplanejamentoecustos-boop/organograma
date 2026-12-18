@@ -2372,6 +2372,17 @@ img { max-width: 100%; display: block; }
   .ctc-main .ctc-table-wrap:not(.org-desenho) .ctc-row-actions { visibility: visible; }
 }
 
+
+/* ORGANOGRAMA 2.8.0 — FILTRO EM CADA COLUNA (ESTILO EXCEL) NA PAGINA CARGOS */
+.org-filtro-col { position: fixed; z-index: 1000; width: 270px; max-width: calc(100vw - 16px); display: flex; flex-direction: column; gap: 8px; padding: 10px; background: var(--ctc-surface, #fff); color: var(--ctc-text, #1f2937); border: 1px solid var(--ctc-border, #d9dee7); border-radius: 10px; box-shadow: 0 10px 30px rgba(15, 23, 42, .18); font-weight: 400; text-align: left; }
+.org-filtro-col__ordens { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding-bottom: 6px; border-bottom: 1px solid var(--ctc-border, #d9dee7); }
+.org-filtro-col__lista { max-height: 240px; overflow: auto; display: flex; flex-direction: column; gap: 2px; padding: 4px 2px; border: 1px solid var(--ctc-border, #d9dee7); border-radius: 8px; }
+.org-filtro-col__lista .ctc-check { white-space: normal; }
+.org-filtro-col__lista .ctc-check[hidden] { display: none; }
+.org-filtro-col__tudo { font-weight: 600; }
+.org-filtro-col__rodape { display: flex; align-items: center; gap: 6px; }
+.org-filtro-col__btn.is-active { background: var(--ctc-primary, #2563eb); color: #fff; }
+
 </style>
 </head>
 <body>
@@ -7766,8 +7777,10 @@ function abrirPainelSessao({ perfil, descricao = '', abasExtras = [], onSair, on
 /* ===== app.js ===== */
 /* =============================================================================
    CTC App Base — app.js
-   Versao: 1.7.0 (modelo) — Organograma 2.7.0
+   Versao: 1.7.0 (modelo) — Organograma 2.8.0
    Organograma de obra / consorcio no padrao CTC App Standard v1.10.0.
+   2.8.0 (18/12/2026): Cargos: filtro em cada coluna, estilo Excel (funil no titulo: ordenar, pesquisar,
+          marcar valores); sai a faixa de filtros de cima; contagem e Limpar filtros no painel.
    2.7.0 (18/12/2026): Cargos: mais filtros (Todos/Ocupados/Vagas, Classificacao, Subordinado a, Grau);
           Setor, Classificacao e Pela cor aceitam varias opcoes.
    2.6.0 (16/12/2026): nome padrao dos arquivos CODIGO_TIPO_REVISAO_DATA (ex.: WSF3-_ORGANOGRAMA_R00_
@@ -9402,16 +9415,34 @@ function linhasTabela() {
       outros: extrasOf(n).length,
       pelaCor: lm[normHex(n.color) || '#e0e0e0'] || 'Sem classificação',
       grau: depthOf(n),
-      situacao: limparNome(n.name) ? 'Ocupado' : 'Vaga',
-      classificacaoFiltro: (n.classificacao || '').trim() || 'Sem classificação',
       divergente: Boolean((n.classificacao || '').trim() && (n.classificacao || '').trim() !== lm[normHex(n.color) || '#e0e0e0']),
     };
   });
 }
 
 function paginaCargos() {
-  let filtros = null;
   const dados = linhasTabela();
+  const filtrosCol = {};   // campo -> valores marcados (sem entrada = todos)
+  const contagem = h('span', { class: 'ctc-filterbar__meta' });
+  const btnLimpar = criarBotao({ texto: 'Limpar filtros', icone: 'fechar', variante: 'ghost', tamanho: 'sm', onClick: () => limparFiltros() });
+  btnLimpar.style.display = 'none';
+  const COLUNAS = [
+    { campo: 'role', titulo: 'Cargo', fixa: true },
+    { campo: 'name', titulo: 'Nome', formatar: (v) => v || '— vago —' },
+    { campo: 'setor', titulo: 'Setor' },
+    { campo: 'superior', titulo: 'Subordinado a' },
+    { campo: 'outros', titulo: 'Outros sup.', tipo: 'numero', casas: 0 },
+    { campo: 'grau', titulo: 'Grau', tipo: 'numero', casas: 0 },
+    { campo: 'classificacao', titulo: 'Classificação', render: (v) => (v ? criarBadge({ texto: v, variante: 'neutral' }) : criarBadge({ texto: 'Sem classificação', variante: 'warning' })) },
+    { campo: 'pelaCor', titulo: 'Pela cor', render: (v, l) => h('span', {}, amostraCor(l.color), ' ', l.divergente ? criarBadge({ texto: v, variante: 'warning' }) : v) },
+    {
+      campo: 'acoes', titulo: '', ordenavel: false, classe: 'ctc-col--actions',
+      render: (_, l) => h('div', { class: 'ctc-btn-group' },
+        criarBotao({ icone: 'editar', variante: 'ghost', tamanho: 'sm', titulo: `Editar ${l.role}`, apenasEdicao: true, onClick: () => abrirModalCargo(nodes.find((x) => x.id === l.id)) }),
+        criarBotao({ icone: 'mais', variante: 'ghost', tamanho: 'sm', titulo: `Novo subordinado de ${l.role}`, apenasEdicao: true, onClick: () => abrirModalCargo(null, l.id) }),
+        criarBotao({ icone: 'lixeira', variante: 'ghost', tamanho: 'sm', titulo: `Excluir ${l.role}`, apenasEdicao: true, onClick: () => excluirCargo(nodes.find((x) => x.id === l.id)) })),
+    },
+  ];
   tabelaCargos = criarTabela({
     dados,
     porPagina: 0,        // uma lista só, sem páginas
@@ -9419,47 +9450,107 @@ function paginaCargos() {
     listrada: true,
     ordenacao: { campo: 'grau', direcao: 'asc' },
     linhaVariante: (r) => (r.divergente ? 'warning' : null),
-    vazio: { titulo: 'Nenhum cargo encontrado', mensagem: 'Ajuste os filtros ou limpe a pesquisa.', acao: { texto: 'Limpar filtros', onClick: () => filtros.limpar() } },
-    onAtualizar: ({ total, filtrados }) => filtros.definirMeta(`${filtrados} de ${total} cargos`),
-    colunas: [
-      { campo: 'role', titulo: 'Cargo', fixa: true },
-      { campo: 'name', titulo: 'Nome', formatar: (v) => v || '— vago —' },
-      { campo: 'setor', titulo: 'Setor' },
-      { campo: 'superior', titulo: 'Subordinado a' },
-      { campo: 'outros', titulo: 'Outros sup.', tipo: 'numero', casas: 0 },
-      { campo: 'grau', titulo: 'Grau', tipo: 'numero', casas: 0 },
-      { campo: 'classificacao', titulo: 'Classificação', render: (v) => (v ? criarBadge({ texto: v, variante: 'neutral' }) : criarBadge({ texto: 'Sem classificação', variante: 'warning' })) },
-      { campo: 'pelaCor', titulo: 'Pela cor', render: (v, l) => h('span', {}, amostraCor(l.color), ' ', l.divergente ? criarBadge({ texto: v, variante: 'warning' }) : v) },
-      {
-        campo: 'acoes', titulo: '', ordenavel: false, classe: 'ctc-col--actions',
-        render: (_, l) => h('div', { class: 'ctc-btn-group' },
-          criarBotao({ icone: 'editar', variante: 'ghost', tamanho: 'sm', titulo: `Editar ${l.role}`, apenasEdicao: true, onClick: () => abrirModalCargo(nodes.find((x) => x.id === l.id)) }),
-          criarBotao({ icone: 'mais', variante: 'ghost', tamanho: 'sm', titulo: `Novo subordinado de ${l.role}`, apenasEdicao: true, onClick: () => abrirModalCargo(null, l.id) }),
-          criarBotao({ icone: 'lixeira', variante: 'ghost', tamanho: 'sm', titulo: `Excluir ${l.role}`, apenasEdicao: true, onClick: () => excluirCargo(nodes.find((x) => x.id === l.id)) })),
-      },
-    ],
+    vazio: { titulo: 'Nenhum cargo encontrado', mensagem: 'Ajuste os filtros das colunas.', acao: { texto: 'Limpar filtros', onClick: () => limparFiltros() } },
+    onAtualizar: ({ total, filtrados }) => { contagem.textContent = `${filtrados} de ${total} cargos`; },
+    colunas: COLUNAS,
   });
-  const opcoesDe = (campo) => valoresUnicos(dados, campo);
-  filtros = criarBarraFiltros({
-    busca: { placeholder: 'Pesquisar cargo, nome, superior, empresa...' },
-    chips: { campo: 'situacao', rotulo: 'Situação', opcoes: [{ valor: '', texto: 'Todos' }, { valor: 'Ocupado', texto: 'Ocupados' }, { valor: 'Vaga', texto: 'Vagas' }] },
-    multiplos: [
-      { campo: 'setor', rotulo: 'Setor', opcoes: opcoesDe('setor') },
-      { campo: 'classificacaoFiltro', rotulo: 'Classificação', opcoes: opcoesDe('classificacaoFiltro') },
-      { campo: 'pelaCor', rotulo: 'Pela cor', opcoes: opcoesDe('pelaCor') },
-    ],
-    selects: [
-      { campo: 'superior', rotulo: 'Subordinado a', opcoes: opcoesDe('superior') },
-      { campo: 'grau', rotulo: 'Grau', opcoes: opcoesDe('grau').map((g) => ({ valor: String(g), texto: `Grau ${g}` })) },
-    ],
-    extras: [{ texto: 'Limpar', icone: 'fechar', variante: 'ghost', onClick: () => filtros.limpar() }],
-    onMudar: (estado) => tabelaCargos.atualizarConsulta(estado),
+
+  /* ---- Filtro em cada coluna, estilo Excel: botao no titulo abre a lista de valores ---- */
+  const botoesFiltro = {};
+  const textoDoValor = (campo, v) => (v !== '' ? v : campo === 'name' ? '— vago —' : campo === 'classificacao' ? 'Sem classificação' : '(Vazio)');
+  const ativos = (exceto) => Object.fromEntries(Object.entries(filtrosCol).filter(([c, v]) => c !== exceto && v.length));
+  function aplicar() {
+    tabelaCargos.atualizarConsulta({ filtros: ativos() });
+    Object.entries(botoesFiltro).forEach(([campo, b]) => {
+      const on = Boolean(filtrosCol[campo] && filtrosCol[campo].length);
+      b.classList.toggle('is-active', on);
+      b.setAttribute('aria-label', on ? `Filtro ativo em ${b.dataset.titulo}` : `Filtrar ${b.dataset.titulo}`);
+    });
+    btnLimpar.style.display = Object.keys(ativos()).length ? '' : 'none';
+  }
+  function limparFiltros() { Object.keys(filtrosCol).forEach((c) => { delete filtrosCol[c]; }); fecharPopup(); aplicar(); }
+
+  let popup = null;
+  function fecharPopup() { if (popup) { popup.remove(); popup = null; } }
+  const aoClicarFora = (e) => { if (popup && !popup.contains(e.target) && !e.target.closest('.org-filtro-col__btn')) fecharPopup(); };
+  document.addEventListener('mousedown', aoClicarFora);
+  window.addEventListener('resize', fecharPopup);
+
+  function abrirFiltro(col, botao) {
+    const jaAberto = popup && popup.dataset.campo === col.campo;
+    fecharPopup();
+    if (jaAberto) return;
+    // valores possiveis = linhas que passam pelos filtros das OUTRAS colunas (como no Excel)
+    const linhas = filtrar(linhasTabela(), ativos(col.campo));
+    const numerico = col.tipo === 'numero';
+    const valores = [...new Set(linhas.map((l) => String(l[col.campo] ?? '')))]
+      .sort((a, b) => (a === '' ? 1 : b === '' ? -1 : numerico ? Number(a) - Number(b) : colador.compare(a, b)));
+    const atual = new Set(filtrosCol[col.campo] || []);
+    const marcado = (v) => !atual.size || atual.has(v);
+    const caixas = valores.map((v) => h('input', { type: 'checkbox', value: v, checked: marcado(v), onChange: () => atualizarTudo() }));
+    const itens = valores.map((v, i) => h('label', { class: 'ctc-check' }, caixas[i], textoDoValor(col.campo, v)));
+    const tudo = h('input', { type: 'checkbox', onChange: (e) => { visiveis().forEach((i) => { caixas[i].checked = e.target.checked; }); atualizarTudo(); } });
+    const busca = h('input', {
+      type: 'search', class: 'ctc-input ctc-input--sm ctc-allow-readonly', placeholder: 'Pesquisar', 'aria-label': `Pesquisar em ${col.titulo}`,
+      onInput: () => { const t = normalizarTexto(busca.value); itens.forEach((el, i) => { el.hidden = Boolean(t) && !normalizarTexto(textoDoValor(col.campo, valores[i])).includes(t); if (t && !el.hidden) caixas[i].checked = true; }); atualizarTudo(); },
+    });
+    const visiveis = () => valores.map((_, i) => i).filter((i) => !itens[i].hidden);
+    const ok = criarBotao({ texto: 'OK', variante: 'primary', tamanho: 'sm', onClick: () => {
+      const escolhidos = visiveis().filter((i) => caixas[i].checked).map((i) => valores[i]);
+      if (escolhidos.length === valores.length) delete filtrosCol[col.campo]; else filtrosCol[col.campo] = escolhidos;
+      fecharPopup(); aplicar();
+    } });
+    function atualizarTudo() {
+      const vis = visiveis(), n = vis.filter((i) => caixas[i].checked).length;
+      tudo.checked = vis.length > 0 && n === vis.length;
+      tudo.indeterminate = n > 0 && n < vis.length;
+      ok.disabled = n === 0;
+    }
+    const ordenar = (direcao, texto) => h('button', { type: 'button', class: 'ctc-link org-filtro-col__ordem', onClick: () => { tabelaCargos.ordenarPor(col.campo, direcao); fecharPopup(); } }, texto);
+    popup = h('div', { class: 'org-filtro-col', role: 'dialog', 'aria-label': `Filtro de ${col.titulo}`, 'data-campo': col.campo },
+      col.ordenavel === false ? null : h('div', { class: 'org-filtro-col__ordens' },
+        ordenar('asc', numerico ? 'Ordenar do menor para o maior' : 'Ordenar de A a Z'),
+        ordenar('desc', numerico ? 'Ordenar do maior para o menor' : 'Ordenar de Z a A')),
+      busca,
+      h('div', { class: 'org-filtro-col__lista' },
+        h('label', { class: 'ctc-check org-filtro-col__tudo' }, tudo, '(Selecionar tudo)'),
+        itens),
+      h('div', { class: 'org-filtro-col__rodape' },
+        h('button', { type: 'button', class: 'ctc-link', onClick: () => { delete filtrosCol[col.campo]; fecharPopup(); aplicar(); } }, 'Limpar filtro'),
+        h('span', { class: 'ctc-spacer' }),
+        criarBotao({ texto: 'Cancelar', variante: 'outline', tamanho: 'sm', onClick: fecharPopup }),
+        ok));
+    popup.addEventListener('keydown', (e) => { if (e.key === 'Escape') { fecharPopup(); botao.focus(); } if (e.key === 'Enter' && !ok.disabled) ok.click(); });
+    document.body.append(popup);
+    atualizarTudo();
+    const r = botao.getBoundingClientRect(), w = popup.offsetWidth;
+    popup.style.left = `${Math.max(8, Math.min(r.right - w, window.innerWidth - w - 8))}px`;
+    popup.style.top = `${Math.min(r.bottom + 6, window.innerHeight - popup.offsetHeight - 8)}px`;
+    busca.focus();
+  }
+
+  // coloca o botao de filtro ao lado do titulo de cada coluna
+  const ths = tabelaCargos.elemento.querySelectorAll('thead th');
+  COLUNAS.forEach((col, i) => {
+    if (col.campo === 'acoes') return;
+    const caixa = ths[i] && ths[i].querySelector('.ctc-th-filter');
+    if (!caixa) return;
+    const b = h('button', {
+      type: 'button', class: 'ctc-th-filter__btn org-filtro-col__btn ctc-allow-readonly', 'data-titulo': col.titulo,
+      'aria-label': `Filtrar ${col.titulo}`, title: `Filtrar ${col.titulo}`, 'aria-haspopup': 'dialog',
+      onClick: (e) => { e.stopPropagation(); abrirFiltro(col, b); },
+    }, criarIcone('filtro', 12));
+    botoesFiltro[col.campo] = b;
+    caixa.insertBefore(b, caixa.lastChild);
   });
+  // sai da pagina: tira a janela de filtro e os avisos do documento
+  const vigia = new MutationObserver(() => { if (!tabelaCargos || !document.body.contains(tabelaCargos.elemento)) { fecharPopup(); document.removeEventListener('mousedown', aoClicarFora); window.removeEventListener('resize', fecharPopup); vigia.disconnect(); } });
+  setTimeout(() => vigia.observe(document.body, { childList: true, subtree: true }), 0);
+
   return [
     alertaFicticio(),
-    criarAlerta({ tipo: 'info', mensagem: 'A cor do cartão segue a classificação (cor automática). Linhas em amarelo: a cor foi escolhida à mão e não é a da classificação; a contagem do organograma segue a cor.' }),
-    filtros.elemento,
-    criarPainel({ titulo: 'Cargos', icone: 'tabela', semEspaco: true, conteudo: tabelaCargos.elemento }).elemento,
+    criarAlerta({ tipo: 'info', mensagem: 'A cor do cartão segue a classificação (cor automática). Linhas em amarelo: a cor foi escolhida à mão e não é a da classificação; a contagem do organograma segue a cor. Para filtrar, use o funil no título de cada coluna.' }),
+    criarPainel({ titulo: 'Cargos', icone: 'tabela', semEspaco: true, acoes: [contagem, btnLimpar], conteudo: tabelaCargos.elemento }).elemento,
   ];
 }
 
@@ -10990,7 +11081,7 @@ function mostrarEntrada() {
       textoBaseInicial: copiaLocalUsada
         ? 'Nenhuma base importada: será usada a cópia de trabalho guardada neste navegador.'
         : 'Nenhuma base importada: será usado um organograma de demonstração com dados fictícios.',
-      rodape: 'Organograma v2.7.0 — acesso pelo login do Portal KZ; a proteção real fica nas regras da nuvem.',
+      rodape: 'Organograma v2.8.0 — acesso pelo login do Portal KZ; a proteção real fica nas regras da nuvem.',
       portal: acessoPortal,
       onSairPortal: PORTAL_KZ.exigir ? sairDoPortal : undefined,
       privacidade: PRIVACIDADE,
