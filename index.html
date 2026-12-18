@@ -7766,8 +7766,10 @@ function abrirPainelSessao({ perfil, descricao = '', abasExtras = [], onSair, on
 /* ===== app.js ===== */
 /* =============================================================================
    CTC App Base — app.js
-   Versao: 1.7.0 (modelo) — Organograma 2.6.0
+   Versao: 1.7.0 (modelo) — Organograma 2.7.0
    Organograma de obra / consorcio no padrao CTC App Standard v1.10.0.
+   2.7.0 (18/12/2026): Cargos: mais filtros (Todos/Ocupados/Vagas, Classificacao, Subordinado a, Grau);
+          Setor, Classificacao e Pela cor aceitam varias opcoes.
    2.6.0 (16/12/2026): nome padrao dos arquivos CODIGO_TIPO_REVISAO_DATA (ex.: WSF3-_ORGANOGRAMA_R00_
           2026-12-04.pdf); codigo editavel em Projeto (vazio = WSF3-), revisao vazia = R00.
    2.5.1 (16/12/2026): ordem lateral tambem para cargos com varios chefes (agrupa a mesma funcao
@@ -9400,6 +9402,8 @@ function linhasTabela() {
       outros: extrasOf(n).length,
       pelaCor: lm[normHex(n.color) || '#e0e0e0'] || 'Sem classificação',
       grau: depthOf(n),
+      situacao: limparNome(n.name) ? 'Ocupado' : 'Vaga',
+      classificacaoFiltro: (n.classificacao || '').trim() || 'Sem classificação',
       divergente: Boolean((n.classificacao || '').trim() && (n.classificacao || '').trim() !== lm[normHex(n.color) || '#e0e0e0']),
     };
   });
@@ -9435,11 +9439,18 @@ function paginaCargos() {
       },
     ],
   });
+  const opcoesDe = (campo) => valoresUnicos(dados, campo);
   filtros = criarBarraFiltros({
-    busca: { placeholder: 'Pesquisar cargo, nome, superior...' },
+    busca: { placeholder: 'Pesquisar cargo, nome, superior, empresa...' },
+    chips: { campo: 'situacao', rotulo: 'Situação', opcoes: [{ valor: '', texto: 'Todos' }, { valor: 'Ocupado', texto: 'Ocupados' }, { valor: 'Vaga', texto: 'Vagas' }] },
+    multiplos: [
+      { campo: 'setor', rotulo: 'Setor', opcoes: opcoesDe('setor') },
+      { campo: 'classificacaoFiltro', rotulo: 'Classificação', opcoes: opcoesDe('classificacaoFiltro') },
+      { campo: 'pelaCor', rotulo: 'Pela cor', opcoes: opcoesDe('pelaCor') },
+    ],
     selects: [
-      { campo: 'setor', rotulo: 'Setor', opcoes: [...new Set(dados.map((d) => d.setor))] },
-      { campo: 'pelaCor', rotulo: 'Pela cor', opcoes: [...new Set(dados.map((d) => d.pelaCor))] },
+      { campo: 'superior', rotulo: 'Subordinado a', opcoes: opcoesDe('superior') },
+      { campo: 'grau', rotulo: 'Grau', opcoes: opcoesDe('grau').map((g) => ({ valor: String(g), texto: `Grau ${g}` })) },
     ],
     extras: [{ texto: 'Limpar', icone: 'fechar', variante: 'ghost', onClick: () => filtros.limpar() }],
     onMudar: (estado) => tabelaCargos.atualizarConsulta(estado),
@@ -10979,7 +10990,7 @@ function mostrarEntrada() {
       textoBaseInicial: copiaLocalUsada
         ? 'Nenhuma base importada: será usada a cópia de trabalho guardada neste navegador.'
         : 'Nenhuma base importada: será usado um organograma de demonstração com dados fictícios.',
-      rodape: 'Organograma v2.6.0 — acesso pelo login do Portal KZ; a proteção real fica nas regras da nuvem.',
+      rodape: 'Organograma v2.7.0 — acesso pelo login do Portal KZ; a proteção real fica nas regras da nuvem.',
       portal: acessoPortal,
       onSairPortal: PORTAL_KZ.exigir ? sairDoPortal : undefined,
       privacidade: PRIVACIDADE,
